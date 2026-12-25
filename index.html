@@ -1,219 +1,212 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1e3a8a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Hebrew -app | คลังศัพท์ & ผู้ช่วย 3 ภาษา</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hebrew -app | คลังศัพท์ & สื่อสาร 3 ภาษา</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-24">
+<body class="bg-slate-100 text-slate-800 pb-24 select-none">
 
   <!-- Header -->
   <header class="bg-blue-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
-      <div>
-        <h1 class="text-lg font-bold tracking-wide">Hebrew -app</h1>
-        <p class="text-xs text-blue-200">ไทย • อังกฤษ • ฮิบรู (พร้อมเสียงจริง)</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="statusBadge" class="text-xs bg-slate-700 text-slate-200 px-2.5 py-1 rounded-full font-medium">ฟรี</span>
-        <button onclick="openProModal()" id="proBtn" class="text-xs bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-1.5 rounded-full shadow transition">
-          ปลดล็อก Pro
-        </button>
-      </div>
-    </div>
-
-    <!-- Search Bar (แสดงเฉพาะแท็บคลังศัพท์) -->
-    <div id="vocabHeaderTools">
-      <div class="max-w-md mx-auto px-4 pb-3">
-        <div class="relative">
-          <input type="text" id="searchInput" placeholder="ค้นหาคำศัพท์ เช่น ไขควง, ปวดหัว, เงิน..." 
-            class="w-full bg-white text-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-          </svg>
+    <div class="max-w-md mx-auto px-4 pt-3 pb-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none">Hebrew -app</h1>
+          <p class="text-[11px] text-blue-200 mt-0.5">ไทย • อังกฤษ • ฮิบรู (พร้อมเสียงจริง)</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="statusBadge" class="text-xs bg-blue-800 px-2 py-0.5 rounded text-blue-200">ฟรี</span>
+          <button onclick="openProModal()" id="proBtn" class="bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full shadow active:scale-95 transition">
+            ปลดล็อก Pro
+          </button>
         </div>
       </div>
-      <div class="bg-blue-950/50 py-2">
-        <div id="categoryTabs" class="max-w-md mx-auto px-4 flex gap-2 overflow-x-auto no-scrollbar"></div>
+
+      <!-- ช่องค้นหา -->
+      <div class="relative flex items-center gap-1.5">
+        <div class="relative flex-1">
+          <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+          <input type="text" id="searchInput" oninput="filterVocab()" placeholder="ค้นหาคำศัพท์ เช่น ไก่, ไขควง, ปวดหัว, เงิน..."
+            class="w-full bg-white text-slate-800 rounded-full pl-9 pr-4 py-2 text-xs font-medium shadow-inner focus:outline-none">
+        </div>
+        <button onclick="loadVocabFromSheet(true)" class="bg-blue-800 hover:bg-blue-700 text-white p-2 rounded-full text-xs shadow" title="อัปเดตคลังคำศัพท์ล่าสุด">
+          🔄
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Install Banner -->
-  <div id="installBanner" class="max-w-md mx-auto px-4 pt-3">
-    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex justify-between items-center shadow-sm">
-      <div class="text-xs text-blue-900">
-        <p class="font-bold">ติดตั้งลงหน้าจอมือถือ</p>
-        <p class="text-blue-700">เปิดใช้งานเต็มจอเหมือนแอปฯ จริง</p>
+  <!-- Main Content -->
+  <main class="max-w-md mx-auto px-3 pt-3 space-y-3">
+
+    <!-- แบนเนอร์ติดตั้งลงหน้าจอมือถือ -->
+    <div id="installBanner" class="bg-white border border-blue-100 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+      <div>
+        <p class="text-xs font-bold text-blue-950">ติดตั้งลงหน้าจอมือถือ</p>
+        <p class="text-[11px] text-slate-500">เปิดใช้งานเต็มจอเหมือนแอปฯ จริง & ใช้แบบออฟไลน์ได้</p>
       </div>
-      <button onclick="handleInstallClick()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">วิธีติดตั้ง</button>
+      <button onclick="handleInstallClick()" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
+        วิธีติดตั้ง
+      </button>
     </div>
-  </div>
 
-  <!-- TAB 1: คลังคำศัพท์ (Vocab) -->
-  <main id="tab-vocab" class="max-w-md mx-auto px-4 pt-4 space-y-3"></main>
-
-  <!-- TAB 2: โต้ตอบเรียลไทม์ (Real-Time Translator) -->
-  <section id="tab-realtime" class="hidden max-w-md mx-auto px-4 pt-4 space-y-4">
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold text-blue-950 text-base">🎙️ แปลและสื่อสารหน้างานสด</h2>
-        <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-semibold">Real-time</span>
-      </div>
-      <p class="text-xs text-slate-500">พิมพ์ข้อความหรือกดปุ่มไมค์เพื่อพูดภาษาไทย ระบบจะแปลเป็นฮิบรูและออกเสียงให้ทันที</p>
-      
-      <textarea id="rtInput" rows="2" placeholder="พิมพ์ภาษาไทยที่นี่ เช่น พรุ่งนี้ขอหยุดงาน 1 วันครับ..." 
-        class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
-      
-      <div class="flex gap-2">
-        <button onclick="startVoiceInput('th-TH')" id="micBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1 border border-slate-300">
-          🎤 กดพูดภาษาไทย
-        </button>
-        <button onclick="translateRealtime()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">
-          แปลเป็นฮิบรูทันที →
-        </button>
+    <!-- ส่วนที่ 1: คลังคำศัพท์ -->
+    <section id="vocabSection" class="space-y-3">
+      <!-- แถบหมวดหมู่ -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setCategory('all')" data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white shadow-sm">ทั้งหมด</button>
+        <button onclick="setCategory('workshop')" data-cat="workshop" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">🛠️ งานช่าง/โรงงาน</button>
+        <button onclick="setCategory('daily')" data-cat="daily" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">🛒 ชีวิตประจำวัน</button>
+        <button onclick="setCategory('medical')" data-cat="medical" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">🏥 โรงพยาบาล/ยา</button>
+        <button onclick="setCategory('money')" data-cat="money" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">💰 เงินเดือน/เวลา</button>
       </div>
 
-      <!-- กล่องแสดงผลลัพธ์แปลสด -->
-      <div id="rtResultBox" class="hidden bg-blue-50 rounded-xl p-4 border border-blue-200 space-y-3 mt-2">
-        <div class="flex justify-between items-center">
-          <span class="text-xs text-blue-700 font-semibold">ภาษาฮิบรู (ยื่นให้คู่สนทนาอ่าน/ฟัง):</span>
-          <button onclick="speakHebrewSafe(document.getElementById('rtHeText').textContent)" class="bg-blue-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow">
-            🔊 กดฟังเสียงฮิบรู
+      <!-- กล่องแสดงการ์ดคำศัพท์ -->
+      <div id="vocabList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ส่วนที่ 2: โต้ตอบสด -->
+    <section id="liveSection" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="text-sm font-bold text-blue-950">🎙️ พิมพ์หรือพูดภาษาไทยเพื่อสื่อสารทันที</h2>
+        <p class="text-xs text-slate-500">ระบบจะค้นหาประโยคฮิบรูที่ตรงกัน หรือเปิด Google แปลภาษาให้พร้อมขยายจอใหญ่ทันที</p>
+        <textarea id="liveInput" rows="2" placeholder="พิมพ์สิ่งที่ต้องการบอกคนอิสราเอล เช่น ขอเบิกกาวร้อนเพิ่ม, วันนี้ปวดหลัง..."
+          class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="searchLiveMatch()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+            🔍 ค้นหาในคลัง & อ่านออกเสียง
+          </button>
+          <button onclick="openGoogleTranslateLive()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+            🌐 แปลสดผ่าน Google Translate
           </button>
         </div>
-        <p id="rtHeText" class="text-2xl font-bold text-blue-950 text-right" dir="rtl"></p>
-        <p id="rtEnText" class="text-xs text-slate-600 border-t border-blue-100 pt-2"></p>
+        <div id="liveResultBox" class="space-y-2 pt-1"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- ปุ่มฟังเสียงอีกฝ่าย (ฮิบรู -> ไทย) -->
-    <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 space-y-2">
-      <h3 class="font-bold text-amber-900 text-sm">👂 ฟังหัวหน้างานพูด (ฮิบรู → ไทย)</h3>
-      <p class="text-xs text-amber-800">กดปุ่มด้านล่างแล้วยื่นไมค์ให้คนอิสราเอลพูด ระบบจะถอดเสียงเป็นตัวหนังสือและแปลไทยให้คุณ</p>
-      <button onclick="startHebrewToThai()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-xl text-xs shadow">
-        🎤 กดรับเสียงพูดภาษาฮิบรู
+    <!-- ส่วนที่ 3: ฝึกกับ AI -->
+    <section id="aiSection" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-blue-950">🤖 จำลองสถานการณ์สนทนาหน้างาน</h2>
+          <p class="text-xs text-slate-500">เลือกสถานการณ์เพื่อฝึกฟังเสียงเจ้าถิ่นและเลือกประโยคโต้ตอบ</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button onclick="startAiScenario('workshop')" class="bg-blue-50 hover:bg-blue-100 text-blue-900 p-2.5 rounded-xl border border-blue-200">🛠️ คุยกับหัวหน้างาน</button>
+          <button onclick="startAiScenario('market')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 p-2.5 rounded-xl border border-amber-200">🛒 ซื้อของในตลาด</button>
+          <button onclick="startAiScenario('medical')" class="bg-rose-50 hover:bg-rose-100 text-rose-900 p-2.5 rounded-xl border border-rose-200">🏥 หาหมอ / ร้านขายยา</button>
+          <button onclick="startAiScenario('money')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 p-2.5 rounded-xl border border-emerald-200">💰 เช็กสลิปเงินเดือน/โอที</button>
+        </div>
+        <div id="aiChatBox" class="space-y-2.5 max-h-64 overflow-y-auto pt-1"></div>
+        <div id="aiChoicesBox" class="space-y-1.5 pt-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
+    <div class="max-w-md mx-auto flex">
+      <button onclick="switchTab('vocab')" id="tabVocab" class="flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5">
+        <span class="text-base">📚</span><span>คลังคำศัพท์</span>
       </button>
-      <div id="heToThResult" class="hidden bg-white p-3 rounded-xl border border-amber-200 text-xs space-y-1"></div>
-    </div>
-  </section>
-
-  <!-- TAB 3: เรียนรู้กับ AI (AI Tutor) -->
-  <section id="tab-ai" class="hidden max-w-md mx-auto px-4 pt-4 space-y-3">
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold text-blue-950 text-base">🤖 ฝึกสนทนาจำลองสถานการณ์</h2>
-        <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">AI Tutor</span>
-      </div>
-      <p class="text-xs text-slate-500">เลือกสถานการณ์ที่อยากฝึก AI จะจำลองบทสนทนาทีละขั้นพร้อมคำอ่านไทย</p>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="startAiScenario('factory')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
-          <p class="text-xs font-bold text-blue-900">🏭 คุยกับหัวหน้างาน</p>
-          <p class="text-[10px] text-slate-500">รับคำสั่ง & รายงานผล</p>
-        </button>
-        <button onclick="startAiScenario('market')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
-          <p class="text-xs font-bold text-blue-900">🛒 ซื้อของในตลาด</p>
-          <p class="text-[10px] text-slate-500">ถามราคา & ต่อรอง</p>
-        </button>
-        <button onclick="startAiScenario('doctor')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
-          <p class="text-xs font-bold text-blue-900">🏥 ไปร้านขายยา/หมอ</p>
-          <p class="text-[10px] text-slate-500">บอกอาการเจ็บป่วย</p>
-        </button>
-        <button onclick="startAiScenario('salary')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
-          <p class="text-xs font-bold text-blue-900">💰 ถามเรื่องเงินเดือน/OT</p>
-          <p class="text-[10px] text-slate-500">เช็กชั่วโมงทำงาน</p>
-        </button>
-      </div>
-
-      <!-- กล่องแชทฝึกพูด -->
-      <div id="aiChatBox" class="bg-slate-50 rounded-xl p-3 border border-slate-200 min-h-[220px] max-h-[340px] overflow-y-auto space-y-3 text-xs">
-        <div class="text-center text-slate-400 py-10">เลือกหัวข้อด้านบนเพื่อเริ่มฝึกสนทนาได้เลยครับ</div>
-      </div>
-
-      <div id="aiReplyChoices" class="space-y-1.5"></div>
-    </div>
-  </section>
-
-  <!-- Bottom Navigation Bar (เมนู 3 แท็บด้านล่าง) -->
-  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 shadow-lg">
-    <div class="max-w-md mx-auto grid grid-cols-3">
-      <button onclick="switchTab('vocab')" id="nav-vocab" class="py-2.5 flex flex-col items-center justify-center text-blue-700 font-bold border-t-2 border-blue-700">
-        <span class="text-lg">📚</span>
-        <span class="text-[11px]">คลังคำศัพท์</span>
+      <button onclick="switchTab('live')" id="tabLive" class="flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5">
+        <span class="text-base">🎙️</span><span>โต้ตอบสด</span>
       </button>
-      <button onclick="switchTab('realtime')" id="nav-realtime" class="py-2.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-lg">🎙️</span>
-        <span class="text-[11px]">โต้ตอบสด</span>
-      </button>
-      <button onclick="switchTab('ai')" id="nav-ai" class="py-2.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-lg">🤖</span>
-        <span class="text-[11px]">ฝึกกับ AI</span>
+      <button onclick="switchTab('ai')" id="tabAI" class="flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5">
+        <span class="text-base">🤖</span><span>ฝึกกับ AI</span>
       </button>
     </div>
   </nav>
 
-  <!-- Modal: กรอกรหัสปลดล็อก Pro -->
-  <div id="proModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative">
-      <button onclick="closeProModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">✕</button>
-      <div class="text-center mb-4">
-        <span class="inline-block bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full mb-2">เวอร์ชันเต็ม (LIFETIME PRO)</span>
-        <h2 class="text-xl font-bold text-slate-800">ปลดล็อกคำศัพท์ทั้งหมด</h2>
-        <p class="text-xs text-slate-500 mt-1">เข้าถึงประโยคหน้างาน โรงพยาบาล ธุรกรรม และใช้งานแบบออฟไลน์ได้ 100%</p>
+  <!-- Modal: สมัครสมาชิกอัตโนมัติ & กรอกรหัสปลดล็อก Pro -->
+  <div id="proModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-3 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl relative space-y-3 my-auto">
+      <button onclick="closeProModal()" class="absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      
+      <div class="text-center">
+        <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-bold px-3 py-0.5 rounded-full mb-1">LIFETIME PRO • จ่ายครั้งเดียวใช้ตลอดชีพ</span>
+        <h2 class="text-lg font-bold text-slate-800">ปลดล็อกคำศัพท์ & ประโยค 2,390+ คำ</h2>
+        <p class="text-[11px] text-slate-500">1 รหัสใช้ได้ 2 เครื่อง • ระบบเปิดใช้งานอัตโนมัติทันที</p>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">กรอกรหัสเปิดใช้งาน (License Key)</label>
-          <input type="text" id="licenseInput" placeholder="เช่น TEST-PRO" 
-            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase tracking-wider text-sm">
-          <p id="licenseMsg" class="text-xs mt-1 text-center hidden"></p>
+
+      <!-- ปุ่มสลับโหมด -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button onclick="switchProTab('register')" id="tabBtnRegister" class="py-2 rounded-lg bg-blue-900 text-white shadow">
+          ✨ สมัครใหม่ (แนบสลิป)
+        </button>
+        <button onclick="switchProTab('activate')" id="tabBtnActivate" class="py-2 rounded-lg text-slate-600">
+          🔑 มีรหัสแล้ว (กรอกรหัส)
+        </button>
+      </div>
+
+      <!-- โหมดที่ 1: สมัครใหม่ & แนบสลิป -->
+      <div id="proRegisterSection" class="space-y-2.5 text-xs">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between items-center border-b border-blue-200/70 pb-1.5">
+            <span class="font-bold text-blue-950">ราคาโปรโมชันตลอดชีพ:</span>
+            <span class="text-base font-extrabold text-blue-700">299 บาท <span class="text-[11px] font-normal text-slate-600">(หรือ 35 ₪)</span></span>
+          </div>
+          <p class="text-[11px] text-slate-700">🇹🇭 <b>พร้อมเพย์ (PromptPay):</b> <span class="font-mono font-bold text-blue-900">089-642-8362</span></p>
+          <p class="text-[11px] text-slate-700">🇮🇱 <b>โอนในอิสราเอล (Bit/PayBox):</b> <span class="font-mono font-bold text-blue-900">050-xxxxxxx</span></p>
         </div>
-        <button onclick="activateLicense()" id="activateBtn" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl shadow">ยืนยันรหัสปลดล็อก</button>
+
+        <div class="space-y-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-0.5">1. ชื่อเล่น หรือ เบอร์โทร/ไลน์ติดต่อ:</label>
+            <input type="text" id="regCustomerName" placeholder="เช่น ช่างเอก / 050-xxxxxxx" 
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-600">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-0.5">2. ช่องทางที่โอนเงิน:</label>
+            <select id="regPayMethod" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600">
+              <option value="PromptPay 299 THB">🇹🇭 โอนบัญชีไทย / พร้อมเพย์ (299 บาท)</option>
+              <option value="Israel Bit/PayBox 35 ILS">🇮🇱 โอนในอิสราเอล Bit / PayBox (35 เชเกล)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-0.5">3. แนบรูปสลิปการโอนเงิน:</label>
+            <input type="file" id="regSlipFile" accept="image/*" 
+              class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 border border-slate-300 rounded-xl p-1">
+          </div>
+        </div>
+
+        <p id="regMsg" class="text-xs text-center hidden"></p>
+
+        <button onclick="submitAutoRegister()" id="autoRegBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow text-sm transition">
+          🚀 ยืนยันโอนเงิน & รับรหัสอัตโนมัติทันที
+        </button>
+      </div>
+
+      <!-- โหมดที่ 2: กรอกรหัสเปิดใช้งาน -->
+      <div id="proActivateSection" class="hidden space-y-2.5 pt-1">
+        <label class="block text-xs font-semibold text-slate-700">กรอกรหัส License Key ของคุณ (ใช้ได้สูงสุด 2 เครื่อง):</label>
+        <input type="text" id="licenseInput" placeholder="เช่น HB-XXXX-PRO" 
+          class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase tracking-wider text-sm focus:outline-none focus:border-blue-600">
+        <p id="licenseMsg" class="text-xs mt-1 text-center hidden"></p>
+        <button onclick="activateLicense()" id="activateBtn" class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold py-2.5 rounded-xl shadow text-sm">
+          ยืนยันรหัสปลดล็อก
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: ขยายตัวหนังสือเต็มจอ -->
-  <div id="bigScreenModal" class="hidden fixed inset-0 bg-slate-950 text-white z-50 flex flex-col justify-between p-6">
+  <!-- Modal: หน้าจอตัวใหญ่ยื่นให้คนอิสราเอลอ่าน -->
+  <div id="bigScreenModal" class="hidden fixed inset-0 bg-blue-950 text-white z-50 flex flex-col justify-between p-6">
     <div class="flex justify-between items-center">
-      <span class="text-xs text-slate-400">ยื่นหน้าจอนี้ให้อีกฝ่ายอ่าน</span>
-      <button onclick="closeBigScreen()" class="bg-slate-800 px-4 py-2 rounded-full text-sm font-bold">ปิดหน้าจอ ✕</button>
+      <span class="text-xs bg-blue-800 px-3 py-1 rounded-full">ยื่นหน้าจอนี้ให้คนอิสราเอลอ่าน</span>
+      <button onclick="closeBigScreen()" class="bg-white/20 hover:bg-white/30 px-3.5 py-1.5 rounded-full text-sm font-bold">✕ ปิด</button>
     </div>
-    <div class="text-center my-auto space-y-6">
-      <p id="bigTh" class="text-xl text-amber-400 font-medium"></p>
-      <p id="bigHe" class="text-5xl font-bold leading-tight tracking-wide" dir="rtl"></p>
-      <p id="bigEn" class="text-2xl text-blue-300 font-semibold"></p>
-    </div>
-    <button id="bigAudioBtn" class="w-full bg-blue-600 py-4 rounded-2xl font-bold text-lg shadow-lg">🔊 กดฟังเสียงออกเสียง</button>
-  </div>
-
-  <!-- Modal: แนะนำวิธีติดตั้งลงหน้าจอมือถือ -->
-  <div id="installGuideModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base text-slate-800">📲 วิธีติดตั้งลงหน้าจอมือถือ</h3>
-        <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="text-slate-400">✕</button>
-      </div>
-      <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-3 rounded-xl">
-        <p><strong>สำหรับ Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน ⋮ → เลือก <strong>"เพิ่มลงในหน้าจอหลัก"</strong> หรือ <strong>"ติดตั้งแอป"</strong></p>
-        <p><strong>สำหรับ iPhone (Safari):</strong> กดปุ่มแชร์ด้านล่าง ⍗ → เลื่อนลงเลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong></p>
-      </div>
-      <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="w-full bg-blue-900 text-white py-2 rounded-xl text-xs font-bold">เข้าใจแล้ว</button>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+    <div class="text-center space-y-6 my
