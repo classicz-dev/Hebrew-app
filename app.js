@@ -153,7 +153,14 @@ function replyAiScenarioByIndex(idx) {
 
 function updateProUI() {
   const badge = document.getElementById("statusBadge"), btn = document.getElementById("proBtn");
-  if (isProUser && badge && btn) { badge.textContent = "PRO ★"; badge.className = "text-xs bg-amber-400 text-slate-900 px-2.5 py-1 rounded-full font-bold"; btn.classList.add("hidden"); }
+  const savedKey = localStorage.getItem("3lang_pro_key") || "TEST-PRO";
+  if (isProUser && badge && btn) {
+    badge.textContent = `PRO ★ ${savedKey}`;
+    badge.className = "text-xs bg-amber-400 text-blue-950 px-2 py-0.5 rounded font-bold";
+  } else if (badge) {
+    badge.textContent = "เวอร์ชันทดลองใช้ฟรี";
+    badge.className = "text-xs bg-blue-800 px-2 py-0.5 rounded text-blue-200";
+  }
 }
 
 function openProModal() { document.getElementById("proModal").classList.remove("hidden"); }
@@ -164,16 +171,29 @@ async function activateLicense() {
   if (!key) return;
   btn.disabled = true; btn.textContent = "กำลังตรวจสอบรหัส..."; msg.classList.add("hidden");
   if (key === "TEST-PRO") {
-    localStorage.setItem("3lang_pro_active", "true"); isProUser = true; updateProUI(); renderVocab(); closeProModal();
-    alert("ปลดล็อกเวอร์ชัน Pro สำเร็จ! (โหมดทดสอบ)"); btn.disabled = false; btn.textContent = "ยืนยันรหัสปลดล็อก"; return;
+    localStorage.setItem("3lang_pro_active", "true");
+    localStorage.setItem("3lang_pro_key", "TEST-PRO");
+    isProUser = true; updateProUI(); renderVocab();
+    alert("ปลดล็อกเวอร์ชัน Pro สำเร็จ! (โหมดทดสอบ)"); btn.disabled = false; btn.textContent = "ยืนยันรหัสปลดล็อก"; closeProModal(); return;
   }
   try {
     const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(key)}&device=${encodeURIComponent(getDeviceId())}`);
     const data = await res.json();
     if (data.valid) {
-      localStorage.setItem("3lang_pro_active", "true"); isProUser = true; updateProUI(); renderVocab(); closeProModal();
-      localStorage.setItem("3lang_pro_active", "true"); localStorage.setItem("3lang_pro_key", key); isProUser = true; updateProUI(); renderVocab();
-      
+      localStorage.setItem("3lang_pro_active", "true");
+      localStorage.setItem("3lang_pro_key", key);
+      isProUser = true; updateProUI(); renderVocab();
+      alert("🎉 " + (data.message || "ปลดล็อกเวอร์ชัน Pro เรียบร้อยแล้ว!")); closeProModal();
+    } else {
+      msg.textContent = "❌ " + (data.message || "รหัสไม่ถูกต้องหรือถูกใช้งานครบจำนวนเครื่องแล้ว");
+      msg.className = "text-xs mt-1 text-center text-red-600 font-medium"; msg.classList.remove("hidden");
+    }
+  } catch (err) {
+    msg.textContent = "⚠️ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาเช็กอินเทอร์เน็ต";
+    msg.className = "text-xs mt-1 text-center text-amber-600"; msg.classList.remove("hidden");
+  } finally { btn.disabled = false; btn.textContent = "ยืนยันรหัสปลดล็อก"; }
+}
+
       alert("🎉 " + (data.message || "ปลดล็อกเวอร์ชัน Pro เรียบร้อยแล้ว!"));
     } else {
       msg.textContent = "❌ " + (data.message || "รหัสไม่ถูกต้องหรือถูกใช้งานครบจำนวนเครื่องแล้ว");
