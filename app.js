@@ -366,12 +366,15 @@ function updateProUI() {
   const savedKey = localStorage.getItem("3lang_pro_key") || "TEST-PRO";
   if (isProUser && badge && btn) {
     badge.textContent = `PRO ★ ${savedKey}`;
-    badge.className = "text-xs bg-amber-400 text-blue-950 px-2 py-0.5 rounded font-bold";
-  } else if (badge) {
+    badge.className = "text-xs bg-amber-400 text-blue-950 px-3 py-1 rounded-full font-bold shadow";
+    btn.classList.add("hidden"); // ซ่อนปุ่ม "ปลดล็อก Pro" ทันทีเมื่อเป็น Pro แล้ว
+  } else if (badge && btn) {
     badge.textContent = "ฟรี";
     badge.className = "text-xs bg-blue-800 px-2 py-0.5 rounded text-blue-200";
+    btn.classList.remove("hidden"); // แสดงปุ่ม "ปลดล็อก Pro" เมื่อยังเป็นเวอร์ชันฟรี
   }
 }
+
 
 function openProModal() {
   document.getElementById("proModal").classList.remove("hidden");
