@@ -302,7 +302,18 @@ async function submitAutoRegister() {
 async function verifyProStatusInBackground() {
   const savedKey = localStorage.getItem("3lang_pro_key");
   const isPro = localStorage.getItem("3lang_pro_active") === "true";
-  if (!isPro || !savedKey) return;
+  if (!isPro) return;
+
+  // กรณีเครื่องเก่าที่ปลดล็อกก่อนอัปเดตโค้ด (ยังไม่มีการเก็บรหัสลงเครื่อง) -> ล็อกเพื่อให้ยืนยันรหัสใหม่
+  if (!savedKey) {
+    localStorage.removeItem("3lang_pro_active");
+    isProUser = false;
+    updateProUI();
+    renderVocab();
+    return;
+  }
+
+  if (savedKey === "TEST-PRO") return;
 
   try {
     const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(savedKey)}&device=${encodeURIComponent(getDeviceId())}`);
