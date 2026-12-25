@@ -306,27 +306,66 @@ function switchTab(tab) {
 // ================= โต้ตอบสด 2 ภาษา (Speech-to-Text & Translate) =================
 function startSpeechInput(lang) {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) return alert("เบราว์เซอร์นี้ไม่รองรับการรับเสียง กรุณาพิมพ์ข้อความในช่องแทนครับ");
+  if (!SpeechRec) {
+    alert("อุปกรณ์นี้ไม่รองรับไมค์ในหน้าเว็บ ให้แตะในช่องพิมพ์ข้อความ แล้วกด 'รูปไมค์บนแป้นพิมพ์มือถือ' เพื่อพูดแทนได้เลยครับ");
+    return;
+  }
 
   const recognition = new SpeechRec();
   recognition.lang = lang;
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.continuous = false;
 
   const btnId = lang === "th-TH" ? "micThBtn" : "micHeBtn";
+  const inputId = lang === "th-TH" ? "liveThaiInput" : "liveHebrewInput";
   const btn = document.getElementById(btnId);
+  const inputBox = document.getElementById(inputId);
   const origHtml = btn.innerHTML;
+  let finalTranscript = "";
+
   btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง...</span>`;
+  inputBox.value = "";
+  inputBox.placeholder = "กำลังรับเสียงพูด...";
 
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    if (lang === "th-TH") {
-      document.getElementById("liveThaiInput").value = transcript;
-      translateThaiToHebrewLive();
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        finalTranscript += event.results[i][0].transcript;
+      } else {
+        interim += event.results[i][0].transcript;
+      }
+    }
+    inputBox.value = finalTranscript || interim;
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === "not-allowed") {
+      alert("⚠️ ไมโครโฟนถูกบล็อก! กรุณากดรูปกุญแจ/ตั้งค่าข้างชื่อเว็บด้านบน แล้วเปิดอนุญาต 'ไมโครโฟน (Microphone)' ครับ");
     } else {
-      document.getElementById("liveHebrewInput").value = transcript;
-      translateHebrewToThaiLive();
+      alert("⚠️ รับเสียงไม่สำเร็จ (" + e.error + ") ลองกดที่ช่องพิมพ์ข้อความ แล้วใช้ปุ่มไมค์บนแป้นพิมพ์มือถือพูดแทนได้เลยครับ");
     }
   };
+
+  recognition.onend = () => {
+    btn.innerHTML = origHtml;
+    inputBox.placeholder = lang === "th-TH"
+      ? "กดปุ่มไมค์ด้านบนเพื่อพูด หรือพิมพ์ข้อความภาษาไทยที่นี่..."
+      : "กดปุ่มไมค์สีเขียวแล้วยื่นให้คนอิสราเอลพูด...";
+
+    if (inputBox.value.trim()) {
+      if (lang === "th-TH") translateThaiToHebrewLive();
+      else translateHebrewToThaiLive();
+    }
+  };
+
+  try {
+    recognition.start();
+  } catch (err) {
+    btn.innerHTML = origHtml;
+  }
+}
+
   recognition.onerror = () => alert("ไม่ได้ยินเสียงพูด กรุณากดปุ่มไมค์แล้วพูดใหม่อีกครั้งครับ");
   recognition.onend = () => { btn.innerHTML = origHtml; };
   recognition.start();
