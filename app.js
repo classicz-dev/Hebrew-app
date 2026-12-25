@@ -1,10 +1,94 @@
 
 const API_URL = "https://script.google.com/macros/s/AKfycbyeda1O1hCLvK_DFquHPeHlNN5AtlySaam-28w4bpzEtuQZ_GuzpZe6ZH7T4BL3pu4M/exec";
+
 let VOCAB_DATA = [];
 let currentCategory = "all";
 let searchQuery = "";
 let isProUser = localStorage.getItem("3lang_pro_active") === "true";
 let currentAiOptions = [];
+let lastLiveHebrew = "";
+
+// ================= ข้อมูลบทเรียนพื้นฐาน 4 ด่าน (ผ่านด่าน 80%) =================
+const BASIC_STAGES = [
+  {
+    id: 1,
+    title: "ด่าน 1: ตัวเลข & จำนวน",
+    icon: "🔢",
+    desc: "นับเลข 1-10, หลักสิบ, ร้อย, พัน",
+    items: [
+      { th: "หนึ่ง (1)", he: "אחת", read: "อา-คัต" },
+      { th: "สอง (2)", he: "שתיים", read: "ชตา-ยิม" },
+      { th: "สาม (3)", he: "שלוש", read: "ชา-ลอช" },
+      { th: "สี่ (4)", he: "ארבע", read: "อาร์-บา" },
+      { th: "ห้า (5)", he: "חמש", read: "คา-เมช" },
+      { th: "สิบ (10)", he: "עשר", read: "เอ-เซอร์" },
+      { th: "ยี่สิบ (20)", he: "עשרים", read: "เอส-รีม" },
+      { th: "หนึ่งร้อย (100)", he: "מאה", read: "เม-อา" },
+      { th: "หนึ่งพัน (1,000)", he: "אלף", read: "เอ-เลฟ" },
+      { th: "เท่าไหร่ / กี่อัน", he: "כמה", read: "คา-มา" }
+    ]
+  },
+  {
+    id: 2,
+    title: "ด่าน 2: วัน เดือน ปี & เวลา",
+    icon: "📅",
+    desc: "วันในสัปดาห์ วันนี้ พรุ่งนี้ ชั่วโมง",
+    items: [
+      { th: "วันอาทิตย์ (วันทำงานแรก)", he: "יום ראשון", read: "ยอม รี-ชอน" },
+      { th: "วันจันทร์", he: "יום שני", read: "ยอม เช-นี" },
+      { th: "วันศุกร์ (วันหยุดครึ่งวัน)", he: "יום שישי", read: "ยอม ชี-ชี" },
+      { th: "วันเสาร์ (วันหยุดชาบัต)", he: "שבת", read: "ชา-บัต" },
+      { th: "วันนี้", he: "היום", read: "ฮา-ยอม" },
+      { th: "พรุ่งนี้", he: "מחר", read: "มา-คาร์" },
+      { th: "เมื่อวาน", he: "אתמול", read: "เอต-มอล" },
+      { th: "ชั่วโมง", he: "שעה", read: "ชา-อา" },
+      { th: "สัปดาห์", he: "שבוע", read: "ชา-วู-อา" },
+      { th: "เดือน", he: "חודש", read: "โค-เดช" }
+    ]
+  },
+  {
+    id: 3,
+    title: "ด่าน 3: สัตว์ & เนื้อสัตว์",
+    icon: "🐓",
+    desc: "เรียกชื่อสัตว์และเนื้อสัตว์ในตลาด",
+    items: [
+      { th: "ไก่ / เนื้อไก่", he: "עוף", read: "โอฟ" },
+      { th: "วัว / เนื้อวัว", he: "בקר", read: "บา-คาร์" },
+      { th: "ปลา", he: "דג", read: "ดัก" },
+      { th: "แกะ", he: "כבש", read: "เค-เวส" },
+      { th: "สุนัข / หมา", he: "כלב", read: "เค-เลฟ" },
+      { th: "แมว", he: "חתול", read: "คา-ตูล" },
+      { th: "นก", he: "ציפור", read: "ซี-ปอร์" },
+      { th: "ม้า", he: "סוס", read: "ซูส" },
+      { th: "ไข่", he: "ביצה", read: "เบ-ซา" },
+      { th: "นม", he: "חלב", read: "คา-ลัฟ" }
+    ]
+  },
+  {
+    id: 4,
+    title: "ด่าน 4: สิ่งของ & เครื่องมือ",
+    icon: "🧰",
+    desc: "ของใช้รอบตัวและเครื่องมือช่าง",
+    items: [
+      { th: "น้ำ", he: "מים", read: "มา-ยิม" },
+      { th: "ขนมปัง", he: "לחם", read: "เล-เคม" },
+      { th: "เงิน", he: "כסף", read: "เค-เซฟ" },
+      { th: "โทรศัพท์", he: "טלפון", read: "เท-เล-โฟน" },
+      { th: "รถยนต์", he: "רכב", read: "เร-เคฟ" },
+      { th: "ค้อน", he: "פטיש", read: "ปา-ติช" },
+      { th: "ไขควง", he: "מברג", read: "มัฟ-เรก" },
+      { th: "สว่าน", he: "מקדחה", read: "มัก-เด-คา" },
+      { th: "มีด / คัตเตอร์", he: "סכין", read: "ซัค-คีน" },
+      { th: "กุญแจ", he: "מפתח", read: "มัฟ-เต-อัค" }
+    ]
+  }
+];
+
+let currentLearnMode = "shadowing";
+let activeStageId = 1;
+let activeQuestionIdx = 0;
+let stageCorrectCount = 0;
+let stageProgress = JSON.parse(localStorage.getItem("3lang_stage_progress") || '{"unlocked":1,"passed":[]}');
 
 const AI_SCENARIOS = {
   workshop: [
@@ -15,24 +99,9 @@ const AI_SCENARIOS = {
       read: "ฮา-โบ-เกอร์ ทัค-ทอค คา-มี-ชา ลู-โคต พี-วี-ซี เว-ทิก-ดัค โค-รีม เบ-อาร์-บา พี-โนต"
     },
     [
-      {
-        th: "รับทราบครับ เดี๋ยวผมจัดการให้เสร็จก่อนเที่ยง",
-        en: "Understood, I will finish it before noon.",
-        he: "הבנתי אני אסיים את זה לפני הצהריים",
-        read: "เฮ-วัน-ติ อา-นี อา-ซา-เยม เอต เซ ลิฟ-เน ฮา-ซอ-โฮ-รา-ยิม"
-      },
-      {
-        th: "ขอโทษครับ ช่วยวัดขนาดให้ดูอีกครั้งได้ไหมครับ?",
-        en: "Sorry, can you measure the size for me again?",
-        he: "סליחה אפשר למדוד לי את המידה שוב",
-        read: "สลิ-คา เอฟ-ชาร์ ลิม-โดด ลี เอต ฮา-มี-ดา ชูฟ"
-      },
-      {
-        th: "ดอกสว่านหมดครับ ขอเบิกดอกสว่านใหม่หน่อย",
-        en: "We are out of drill bits, I need a new one.",
-        he: "נגמרו המקדחים צריך מקדח חדש",
-        read: "นิก-เม-รู ฮา-มัก-เด-คีม ซา-ริค มัก-เด-อัค คา-ดัช"
-      }
+      { th: "รับทราบครับ เดี๋ยวผมจัดการให้เสร็จก่อนเที่ยง", en: "Understood, I will finish it before noon.", he: "הבנתי אני אסיים את זה לפני הצהריים", read: "เฮ-วัน-ติ อา-นี อา-ซา-เยม เอต เซ ลิฟ-เน ฮา-ซอ-โฮ-รา-ยิม" },
+      { th: "ขอโทษครับ ช่วยวัดขนาดให้ดูอีกครั้งได้ไหมครับ?", en: "Sorry, can you measure the size for me again?", he: "סליחה אפשר למדוד לי את המידה שוב", read: "สลิ-คา เอฟ-ชาร์ ลิม-โดด ลี เอต ฮา-มี-ดา ชูฟ" },
+      { th: "ดอกสว่านหมดครับ ขอเบิกดอกสว่านใหม่หน่อย", en: "We are out of drill bits, I need a new one.", he: "נגמרו המקדחים צריך מקדח חדש", read: "นิก-เม-รู ฮา-มัก-เด-คีม ซา-ริค มัก-เด-อัค คา-ดัช" }
     ]
   ],
   market: [
@@ -43,24 +112,9 @@ const AI_SCENARIOS = {
       read: "ชา-โลม มา ติร-เซ ลิค-โนต ฮา-ยอม ฮิ-กี-อา โอฟ ทา-รี เว-เย-รา-โคต"
     },
     [
-      {
-        th: "ขอเนื้อไก่ 2 กิโลกรัม กับมะเขือเทศ 1 กิโลกรัมครับ",
-        en: "I want 2 kilos of chicken and 1 kilo of tomatoes.",
-        he: "אני רוצה שני קילו עוף וקילו עגבניות",
-        read: "อา-นี โร-เซ ชเน คี-โล โอฟ เว-คี-โล อัก-วา-นี-โยต"
-      },
-      {
-        th: "ทั้งหมดราคาเท่าไหร่ครับ? จ่ายบัตรเครดิตได้ไหม?",
-        en: "How much is everything? Can I pay by card?",
-        he: "כמה הכל עולה אפשר לשלם באשראי",
-        read: "คา-มา ฮา-โคล โอ-เล เอฟ-ชาร์ เล-ชา-เลม บา-อัช-ไร"
-      },
-      {
-        th: "ขอถุงพลาสติก 2 ใบ และขอใบเสร็จด้วยครับ",
-        en: "Two plastic bags and a receipt please.",
-        he: "אפשר שתי שקיות וקבלה בבקשה",
-        read: "เอฟ-ชาร์ ชเต ซัค-คี-โยต เว-คา-บา-ลา บา-วา-คา-ชา"
-      }
+      { th: "ขอเนื้อไก่ 2 กิโลกรัม กับมะเขือเทศ 1 กิโลกรัมครับ", en: "I want 2 kilos of chicken and 1 kilo of tomatoes.", he: "אני רוצה שני קילו עוף וקילו עגבניות", read: "อา-นี โร-เซ ชเน คี-โล โอฟ เว-คี-โล อัก-วา-นี-โยต" },
+      { th: "ทั้งหมดราคาเท่าไหร่ครับ? จ่ายบัตรเครดิตได้ไหม?", en: "How much is everything? Can I pay by card?", he: "כמה הכל עולה אפשר לשלם באשראי", read: "คา-มา ฮา-โคล โอ-เล เอฟ-ชาร์ เล-ชา-เลม บา-อัช-ไร" },
+      { th: "ขอถุงพลาสติก 2 ใบ และขอใบเสร็จด้วยครับ", en: "Two plastic bags and a receipt please.", he: "אפשר שתי שקיות וקבלה בבקשה", read: "เอฟ-ชาร์ ชเต ซัค-คี-โยต เว-คา-บา-ลา บา-วา-คา-ชา" }
     ]
   ],
   medical: [
@@ -71,24 +125,9 @@ const AI_SCENARIOS = {
       read: "ชา-โลม มี-มา อา-ตา โซ-เวล ฮา-ยอม เอ-โฟ โค-เอฟ เล-คา"
     },
     [
-      {
-        th: "ผมปวดหัว มีไข้ และเจ็บคอมา 2 วันแล้วครับ",
-        en: "I have had a headache, fever, and sore throat for 2 days.",
-        he: "כואב לי הראש יש לי חום וכאב גרון כבר יומיים",
-        read: "โค-เอฟ ลี ฮา-โรช เยช ลี คม เว-เค-เอฟ กา-โรน ควาร์ ยอ-มา-ยิม"
-      },
-      {
-        th: "ผมปวดหลังมากจากการยกของหนักครับ",
-        en: "My back hurts a lot from lifting heavy things.",
-        he: "כואב לי מאוד הגב מהרמת דברים כבדים",
-        read: "โค-เอฟ ลี เม-ออด ฮา-กัฟ เม-ฮา-รา-มัต ดวา-รีม คเว-ดีม"
-      },
-      {
-        th: "ผมมีประกันสุขภาพ และขอใบรับรองแพทย์หยุดงานด้วยครับ",
-        en: "I have health insurance, and I need a medical certificate for work.",
-        he: "יש לי ביטוח רפואי ואני צריך אישור מחלה לעבודה",
-        read: "เยช ลี บี-ตู-อัค เร-ฟู-อี เว-อา-นี ซา-ริค อี-ชูร์ มา-คา-ลา ลา-อา-โว-ดา"
-      }
+      { th: "ผมปวดหัว มีไข้ และเจ็บคอมา 2 วันแล้วครับ", en: "I have had a headache, fever, and sore throat for 2 days.", he: "כואב לי הראש יש לי חום וכאב גרון כבר יומיים", read: "โค-เอฟ ลี ฮา-โรช เยช ลี คม เว-เค-เอฟ กา-โรน ควาร์ ยอ-มา-ยิม" },
+      { th: "ผมปวดหลังมากจากการยกของหนักครับ", en: "My back hurts a lot from lifting heavy things.", he: "כואב לי מאוד הגב מהרמת דברים כבדים", read: "โค-เอฟ ลี เม-ออด ฮา-กัฟ เม-ฮา-รา-มัต ดวา-รีม คเว-ดีม" },
+      { th: "ผมมีประกันสุขภาพ และขอใบรับรองแพทย์หยุดงานด้วยครับ", en: "I have health insurance, and I need a medical certificate for work.", he: "יש לי ביטוח רפואי ואני צריך אישור מחלה לעבודה", read: "เยช ลี บี-ตู-อัค เร-ฟู-อี เว-อา-นี ซา-ริค อี-ชูร์ มา-คา-ลา ลา-อา-โว-ดา" }
     ]
   ],
   money: [
@@ -99,24 +138,9 @@ const AI_SCENARIOS = {
       read: "ฮี-เน ทลุช ฮา-มัส-โค-เรต เชล ฮา-โค-เดช ทิฟ-ดอค เอต ฮา-ชา-โอต ฮา-โน-ซา-โฟต"
     },
     [
-      {
-        th: "ขอบคุณครับ ช่วยอธิบายยอดหักภาษีตรงนี้ให้หน่อยได้ไหมครับ?",
-        en: "Thank you, can you explain this tax deduction amount?",
-        he: "תודה אפשר להסביר לי את הניכוי מס הזה",
-        read: "โท-ดา เอฟ-ชาร์ เล-ฮัส-เบียร์ ลี เอต ฮา-นี-คุย มัส ฮา-เซ"
-      },
-      {
-        th: "ชั่วโมงโอทีวันศุกร์ที่แล้วยังไม่เข้าครับ ช่วยเช็กให้หน่อย",
-        en: "Overtime hours from last Friday are missing, please check.",
-        he: "חסרות לי שעות נוספות מיום שישי שעבר תבדוק בבקשה",
-        read: "คา-เซ-โรต ลี ชา-โอต โน-ซา-โฟต มี-ยอม ชี-ชี เช-อา-วาร์ ทิฟ-ดอค บา-วา-คา-ชา"
-      },
-      {
-        th: "เงินเดือนโอนเข้าบัญชีธนาคารเรียบร้อยแล้ว ขอบคุณมากครับ",
-        en: "The salary was transferred to my bank account, thank you very much.",
-        he: "המשכורת נכנסה לחשבון הבנק תודה רבה",
-        read: "ฮา-มัส-โค-เรต นิค-เน-ซา เล-เคช-บอน ฮา-แบงก์ โท-ดา รา-บา"
-      }
+      { th: "ขอบคุณครับ ช่วยอธิบายยอดหักภาษีตรงนี้ให้หน่อยได้ไหมครับ?", en: "Thank you, can you explain this tax deduction amount?", he: "תודה אפשר להסביר לי את הניכוי מס הזה", read: "โท-ดา เอฟ-ชาร์ เล-ฮัส-เบียร์ ลี เอต ฮา-นี-คุย มัส ฮา-เซ" },
+      { th: "ชั่วโมงโอทีวันศุกร์ที่แล้วยังไม่เข้าครับ ช่วยเช็กให้หน่อย", en: "Overtime hours from last Friday are missing, please check.", he: "חסרות לי שעות נוספות מיום שישי שעבר תבדוק בבקשה", read: "คา-เซ-โรต ลี ชา-โอต โน-ซา-โฟต มี-ยอม ชี-ชี เช-อา-วาร์ ทิฟ-ดอค บา-วา-คา-ชา" },
+      { th: "เงินเดือนโอนเข้าบัญชีธนาคารเรียบร้อยแล้ว ขอบคุณมากครับ", en: "The salary was transferred to my bank account, thank you very much.", he: "המשכורת נכנסה לחשבון הבנק תודה רבה", read: "ฮา-มัส-โค-เรต นิค-เน-ซา เล-เคช-บอน ฮา-แบงก์ โท-ดา รา-บา" }
     ]
   ]
 };
@@ -131,10 +155,7 @@ function getDeviceId() {
 }
 
 function speakHebrewSafe(text) {
-  if (!("speechSynthesis" in window)) {
-    alert("เบราว์เซอร์นี้ไม่รองรับเสียงอ่านอัตโนมัติครับ");
-    return;
-  }
+  if (!("speechSynthesis" in window)) return alert("เบราว์เซอร์นี้ไม่รองรับเสียงอ่านอัตโนมัติครับ");
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "he-IL";
@@ -149,15 +170,13 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
+// ================= คลังคำศัพท์ =================
 async function loadVocabFromSheet(forceRefresh = false) {
   const container = document.getElementById("vocabList");
   const cached = localStorage.getItem("3lang_vocab_cache");
 
   if (cached && !forceRefresh) {
-    try {
-      VOCAB_DATA = JSON.parse(cached);
-      renderVocab();
-    } catch (e) {}
+    try { VOCAB_DATA = JSON.parse(cached); renderVocab(); } catch (e) {}
   } else if (container) {
     container.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">⏳ กำลังโหลดคลังคำศัพท์ล่าสุดจากฐานข้อมูล...</div>`;
   }
@@ -216,15 +235,10 @@ function renderVocab() {
   }
 
   const displayItems = filtered.slice(0, 150);
-  const catNames = {
-    workshop: "🛠️ งานช่าง/โรงงาน",
-    daily: "🛒 ชีวิตประจำวัน",
-    medical: "🏥 โรงพยาบาล/ยา",
-    money: "💰 เงินเดือน/เวลา"
-  };
+  const catNames = { workshop: "🛠️ งานช่าง/โรงงาน", daily: "🛒 ชีวิตประจำวัน", medical: "🏥 โรงพยาบาล/ยา", money: "💰 เงินเดือน/เวลา" };
 
   let html = `<div class="text-[11px] text-slate-500 px-1 flex justify-between">
-    <span>พบ ${filtered.length.toLocaleString()} รายการ ${filtered.length > 150 ? "(แสดง 150 รายการแรก พิมพ์ค้นหาเพื่อเจาะจง)" : ""}</span>
+    <span>พบ ${filtered.length.toLocaleString()} รายการ ${filtered.length > 150 ? "(แสดง 150 รายการแรก)" : ""}</span>
     <span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span>
   </div>`;
 
@@ -255,12 +269,8 @@ function renderVocab() {
             <p class="text-xs text-slate-500">${item.en}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="speakHebrewSafe('${safeHe}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 p-2.5 rounded-xl font-bold text-xs shadow-sm active:scale-95 transition" title="ฟังเสียงอ่าน">
-              🔊 ฟัง
-            </button>
-            <button onclick="openBigScreenById('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold active:scale-95 transition" title="ขยายตัวใหญ่ให้คนอิสราเอลอ่าน">
-              ⛶
-            </button>
+            <button onclick="speakHebrewSafe('${safeHe}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 p-2.5 rounded-xl font-bold text-xs shadow-sm active:scale-95 transition">🔊 ฟัง</button>
+            <button onclick="openBigScreenById('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold active:scale-95 transition">⛶</button>
           </div>
         </div>
         <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 flex flex-col items-end">
@@ -271,58 +281,301 @@ function renderVocab() {
       </div>`;
     }
   });
-
   container.innerHTML = html;
 }
 
+// ================= สลับแท็บเมนูทั้ง 4 =================
 function switchTab(tab) {
   document.getElementById("vocabSection").classList.toggle("hidden", tab !== "vocab");
   document.getElementById("liveSection").classList.toggle("hidden", tab !== "live");
+  document.getElementById("learnSection").classList.toggle("hidden", tab !== "learn");
   document.getElementById("aiSection").classList.toggle("hidden", tab !== "ai");
 
-  document.getElementById("tabVocab").className = tab === "vocab"
-    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
-    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
-  document.getElementById("tabLive").className = tab === "live"
-    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
-    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
-  document.getElementById("tabAI").className = tab === "ai"
-    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
-    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
+  const tabs = { vocab: "tabVocab", live: "tabLive", learn: "tabLearn", ai: "tabAI" };
+  Object.keys(tabs).forEach(k => {
+    const el = document.getElementById(tabs[k]);
+    if (el) {
+      el.className = k === tab
+        ? "flex-1 py-2 text-[11px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
+        : "flex-1 py-2 text-[11px] font-semibold text-slate-500 flex flex-col items-center gap-0.5";
+    }
+  });
+  if (tab === "learn") renderLearnStages();
 }
 
-function searchLiveMatch() {
-  const q = (document.getElementById("liveInput").value || "").trim().toLowerCase();
-  const box = document.getElementById("liveResultBox");
-  if (!q) return alert("กรุณาพิมพ์ข้อความภาษาไทยที่ต้องการค้นหาครับ");
+// ================= โต้ตอบสด 2 ภาษา (Speech-to-Text & Translate) =================
+function startSpeechInput(lang) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return alert("เบราว์เซอร์นี้ไม่รองรับการรับเสียง กรุณาพิมพ์ข้อความในช่องแทนครับ");
 
-  const matches = VOCAB_DATA.filter(x => x.th && x.th.toLowerCase().includes(q)).slice(0, 5);
-  if (matches.length === 0) {
-    box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">ไม่พบประโยคที่ตรงเป๊ะในคลัง กดปุ่มสีเขียว <b>"แปลสดผ่าน Google Translate"</b> ด้านบนได้เลยครับ</p>`;
-    return;
+  const recognition = new SpeechRec();
+  recognition.lang = lang;
+  recognition.interimResults = false;
+
+  const btnId = lang === "th-TH" ? "micThBtn" : "micHeBtn";
+  const btn = document.getElementById(btnId);
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง...</span>`;
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    if (lang === "th-TH") {
+      document.getElementById("liveThaiInput").value = transcript;
+      translateThaiToHebrewLive();
+    } else {
+      document.getElementById("liveHebrewInput").value = transcript;
+      translateHebrewToThaiLive();
+    }
+  };
+  recognition.onerror = () => alert("ไม่ได้ยินเสียงพูด กรุณากดปุ่มไมค์แล้วพูดใหม่อีกครั้งครับ");
+  recognition.onend = () => { btn.innerHTML = origHtml; };
+  recognition.start();
+}
+
+async function translateThaiToHebrewLive() {
+  const text = (document.getElementById("liveThaiInput").value || "").trim();
+  if (!text) return alert("กรุณาพูดหรือพิมพ์ข้อความภาษาไทยก่อนครับ");
+  const btn = document.getElementById("btnTransTh");
+  btn.textContent = "⏳ กำลังแปลภาษา...";
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=iw&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const heText = data[0].map(x => x[0]).join("");
+    const translit = (data[0][1] && data[0][1][2]) ? data[0][1][2] : "";
+
+    lastLiveHebrew = heText;
+    document.getElementById("liveHeText").textContent = heText;
+    document.getElementById("liveHeRead").textContent = translit ? `🗣️ คำอ่าน: ${translit}` : "🔊 กดฟังเสียงอ่านด้านล่าง";
+    document.getElementById("liveHeOutputBox").classList.remove("hidden");
+    speakHebrewSafe(heText);
+  } catch (e) {
+    alert("⚠️ ไม่สามารถแปลภาษาได้ กรุณาเช็กอินเทอร์เน็ต");
+  } finally {
+    btn.textContent = "🔊 แปล & อ่านออกเสียงฮิบรู";
   }
+}
 
-  box.innerHTML = matches.map(m => {
-    const safeHe = m.he.replace(/'/g, "\\'");
+async function translateHebrewToThaiLive() {
+  const text = (document.getElementById("liveHebrewInput").value || "").trim();
+  if (!text) return alert("กรุณากดปุ่มไมค์ให้คนอิสราเอลพูดก่อนครับ");
+  const btn = document.getElementById("btnTransHe");
+  btn.textContent = "⏳ กำลังแปลเป็นไทย...";
+
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=iw&tl=th&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const thText = data[0].map(x => x[0]).join("");
+
+    document.getElementById("liveThText").textContent = thText;
+    document.getElementById("liveThOutputBox").classList.remove("hidden");
+  } catch (e) {
+    alert("⚠️ ไม่สามารถแปลภาษาได้ กรุณาเช็กอินเทอร์เน็ต");
+  } finally {
+    btn.textContent = "🇹🇭 แปลเป็นภาษาไทยให้เราอ่าน";
+  }
+}
+
+function openBigScreenFromLive() {
+  const th = document.getElementById("liveThaiInput").value.trim();
+  const he = document.getElementById("liveHeText").textContent.trim();
+  const read = document.getElementById("liveHeRead").textContent.trim();
+  if (!he) return alert("กรุณากดปุ่ม 'แปล & อ่านออกเสียงฮิบรู' ก่อนขยายหน้าจอครับ");
+
+  document.getElementById("bigTh").textContent = th;
+  document.getElementById("bigHe").textContent = he;
+  document.getElementById("bigRead").textContent = read;
+  document.getElementById("bigAudioBtn").onclick = () => speakHebrewSafe(he);
+  document.getElementById("bigScreenModal").classList.remove("hidden");
+}
+
+// ================= เมนูเรียนพื้นฐาน & ผ่านด่าน 80% =================
+function setLearnMode(mode) {
+  currentLearnMode = mode;
+  document.getElementById("modeShadowBtn").className = mode === "shadowing"
+    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
+    : "py-2 rounded-lg text-slate-600";
+  document.getElementById("modeQuizBtn").className = mode === "quiz"
+    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
+    : "py-2 rounded-lg text-slate-600";
+  startLearnStage(activeStageId);
+}
+
+function renderLearnStages() {
+  const box = document.getElementById("stageListBox");
+  const stars = document.getElementById("learnTotalStars");
+  if (!box) return;
+
+  stars.textContent = `⭐ ${stageProgress.passed.length}/${BASIC_STAGES.length} ด่าน`;
+
+  box.innerHTML = BASIC_STAGES.map(st => {
+    const isUnlocked = st.id <= stageProgress.unlocked || isProUser;
+    const isPassed = stageProgress.passed.includes(st.id);
     return `
-    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-      <p class="text-xs font-bold text-slate-800">${m.th}</p>
-      <p dir="rtl" class="text-xl font-extrabold text-blue-950 text-right">${m.he}</p>
-      <p class="text-xs font-semibold text-amber-700 text-right">🗣️ ${m.he_read}</p>
-      <div class="flex gap-2 pt-1">
-        <button onclick="speakHebrewSafe('${safeHe}')" class="flex-1 bg-blue-100 text-blue-900 font-bold py-1.5 rounded-lg text-xs">🔊 ฟังเสียง</button>
-        <button onclick="openBigScreenById('${m.id}')" class="flex-1 bg-slate-200 text-slate-800 font-bold py-1.5 rounded-lg text-xs">⛶ ขยายเต็มจอ</button>
+    <button onclick="${isUnlocked ? `startLearnStage(${st.id})` : `alert('กรุณาทำด่านก่อนหน้าให้ได้ 80% ขึ้นไป เพื่อปลดล็อกด่านนี้ครับ')`}"
+      class="text-left p-3 rounded-2xl border transition ${isUnlocked ? 'bg-white border-blue-200 hover:border-blue-500 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60'}">
+      <div class="flex justify-between items-center">
+        <span class="text-xl">${st.icon}</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPassed ? 'bg-emerald-100 text-emerald-800' : (isUnlocked ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-600')}">
+          ${isPassed ? '✅ ผ่านแล้ว' : (isUnlocked ? '🔓 เปิดด่าน' : '🔒 ล็อก')}
+        </span>
       </div>
-    </div>`;
+      <p class="font-bold text-xs text-slate-900 mt-1.5">${st.title}</p>
+      <p class="text-[10px] text-slate-500 mt-0.5">${st.desc}</p>
+    </button>`;
   }).join("");
 }
 
-function openGoogleTranslateLive() {
-  const q = (document.getElementById("liveInput").value || "").trim();
-  const url = `https://translate.google.com/?sl=th&tl=iw&text=${encodeURIComponent(q)}&op=translate`;
-  window.open(url, "_blank");
+function startLearnStage(stageId) {
+  activeStageId = stageId;
+  activeQuestionIdx = 0;
+  stageCorrectCount = 0;
+  renderLearnQuestion();
 }
 
+function renderLearnQuestion() {
+  const area = document.getElementById("stagePlayArea");
+  const stage = BASIC_STAGES.find(s => s.id === activeStageId);
+  if (!stage || !area) return;
+  area.classList.remove("hidden");
+
+  if (activeQuestionIdx >= stage.items.length) {
+    const percent = Math.round((stageCorrectCount / stage.items.length) * 100);
+    const passed = percent >= 80;
+    if (passed) {
+      if (!stageProgress.passed.includes(stage.id)) stageProgress.passed.push(stage.id);
+      if (stage.id + 1 > stageProgress.unlocked) stageProgress.unlocked = stage.id + 1;
+      localStorage.setItem("3lang_stage_progress", JSON.stringify(stageProgress));
+      renderLearnStages();
+    }
+
+    area.innerHTML = `
+    <div class="text-center p-4 rounded-2xl ${passed ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'} space-y-2">
+      <p class="text-3xl">${passed ? '🏆' : '💪'}</p>
+      <h3 class="font-extrabold text-base ${passed ? 'text-emerald-900' : 'text-amber-900'}">
+        ${passed ? 'ยินดีด้วย! คุณผ่านด่านนี้แล้ว' : 'ยังไม่ผ่านเกณฑ์ 80% ลองอีกครั้งนะ!'}
+      </h3>
+      <p class="text-sm font-bold text-slate-700">คะแนนของคุณ: <span class="text-lg text-blue-900">${percent}%</span> (${stageCorrectCount}/${stage.items.length} ข้อ)</p>
+      <div class="flex gap-2 pt-2">
+        <button onclick="startLearnStage(${stage.id})" class="flex-1 bg-white border border-slate-300 text-slate-800 font-bold py-2 rounded-xl text-xs">🔄 ฝึกด่านนี้อีกครั้ง</button>
+        ${passed && stage.id < BASIC_STAGES.length ? `<button onclick="startLearnStage(${stage.id + 1})" class="flex-1 bg-blue-900 text-white font-bold py-2 rounded-xl text-xs">➡️ ไปด่านถัดไป</button>` : ''}
+      </div>
+    </div>`;
+    return;
+  }
+
+  const item = stage.items[activeQuestionIdx];
+  const safeHe = item.he.replace(/'/g, "\\'");
+
+  if (currentLearnMode === "shadowing") {
+    area.innerHTML = `
+    <div class="space-y-3">
+      <div class="flex justify-between text-[11px] font-bold text-slate-500">
+        <span>${stage.title} • โหมด Shadowing</span>
+        <span>ข้อ ${activeQuestionIdx + 1}/${stage.items.length} (ถูก ${stageCorrectCount})</span>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center space-y-1.5">
+        <p class="text-xs font-bold text-slate-600">${item.th}</p>
+        <p dir="rtl" class="text-3xl font-extrabold text-blue-950">${item.he}</p>
+        <p class="text-sm font-bold text-amber-700">🗣️ อ่านว่า: ${item.read}</p>
+        <button onclick="speakHebrewSafe('${safeHe}')" class="mt-1 inline-flex items-center gap-1 bg-blue-200 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full">
+          🔊 ฟังเสียงต้นฉบับ
+        </button>
+      </div>
+      <button onclick="checkShadowingSpeech()" id="shadowMicBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm shadow">
+        🎤 กดไมค์แล้วพูดตาม (Shadowing)
+      </button>
+      <div id="shadowFeedback" class="hidden text-center text-xs p-2.5 rounded-xl font-bold"></div>
+      <div class="flex gap-2">
+        <button onclick="markShadowPass(true)" class="flex-1 bg-slate-100 hover:bg-emerald-100 text-slate-700 font-bold py-2 rounded-xl text-xs">✅ พูดได้คล่องแล้ว (นับคะแนน)</button>
+        <button onclick="markShadowPass(false)" class="flex-1 bg-slate-100 text-slate-500 font-bold py-2 rounded-xl text-xs">⏭️ ข้ามข้อนี้</button>
+      </div>
+    </div>`;
+    speakHebrewSafe(item.he);
+  } else {
+    // โหมดฟังเสียงจับคู่คำ
+    const wrongPool = stage.items.filter((_, idx) => idx !== activeQuestionIdx);
+    const shuffledWrong = wrongPool.sort(() => 0.5 - Math.random()).slice(0, 3);
+    const choices = [...shuffledWrong, item].sort(() => 0.5 - Math.random());
+
+    area.innerHTML = `
+    <div class="space-y-3">
+      <div class="flex justify-between text-[11px] font-bold text-slate-500">
+        <span>${stage.title} • ฟังเสียงจับคู่คำ</span>
+        <span>ข้อ ${activeQuestionIdx + 1}/${stage.items.length} (ถูก ${stageCorrectCount})</span>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2">
+        <p class="text-xs font-bold text-amber-900">กดปุ่มลำโพง แล้วเลือกคำแปลภาษาไทยที่ถูกต้อง</p>
+        <button onclick="speakHebrewSafe('${safeHe}')" class="bg-amber-400 hover:bg-amber-500 text-blue-950 font-extrabold text-sm px-5 py-2.5 rounded-full shadow">
+          🔊 กดฟังเสียงภาษาฮิบรู
+        </button>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        ${choices.map(ch => `
+          <button onclick="answerQuizChoice('${ch.th.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50 hover:bg-blue-50 border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-800 transition">
+            ${ch.th}
+          </button>
+        `).join("")}
+      </div>
+    </div>`;
+    speakHebrewSafe(item.he);
+  }
+}
+
+function checkShadowingSpeech() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) return alert("เบราว์เซอร์นี้ไม่รองรับไมค์ตรวจเสียง สามารถกดปุ่ม 'พูดได้คล่องแล้ว' ด้านล่างเพื่อฝึกด้วยตนเองได้ครับ");
+
+  const stage = BASIC_STAGES.find(s => s.id === activeStageId);
+  const targetItem = stage.items[activeQuestionIdx];
+  const btn = document.getElementById("shadowMicBtn");
+  const fb = document.getElementById("shadowFeedback");
+
+  const recognition = new SpeechRec();
+  recognition.lang = "he-IL";
+  btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟังเสียงฮิบรูของคุณ...</span>`;
+
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript.trim();
+    const targetClean = targetItem.he.replace(/[^\u0590-\u05FF\s]/g, "").trim();
+    const isMatch = spoken.includes(targetClean) || targetClean.includes(spoken);
+
+    fb.classList.remove("hidden");
+    if (isMatch) {
+      fb.className = "text-center text-xs p-2.5 rounded-xl font-bold bg-emerald-100 text-emerald-900";
+      fb.innerHTML = `🎉 ยอดเยี่ยม! สำเนียงเป๊ะมาก (ระบบได้ยิน: "${spoken}")`;
+      setTimeout(() => markShadowPass(true), 1200);
+    } else {
+      fb.className = "text-center text-xs p-2.5 rounded-xl font-bold bg-amber-100 text-amber-900";
+      fb.innerHTML = `⚠️ ระบบได้ยินว่า "${spoken}" ลองกดฟังเสียงต้นฉบับแล้วพูดใหม่อีกครั้งครับ`;
+    }
+  };
+  recognition.onerror = () => alert("ไม่ได้ยินเสียงพูด กรุณากดไมค์แล้วพูดให้ชัดเจนอีกครั้งครับ");
+  recognition.onend = () => { btn.textContent = "🎤 กดไมค์แล้วพูดตาม (Shadowing)"; };
+  recognition.start();
+}
+
+function markShadowPass(isCorrect) {
+  if (isCorrect) stageCorrectCount++;
+  activeQuestionIdx++;
+  renderLearnQuestion();
+}
+
+function answerQuizChoice(selectedTh) {
+  const stage = BASIC_STAGES.find(s => s.id === activeStageId);
+  const targetItem = stage.items[activeQuestionIdx];
+  if (selectedTh === targetItem.th) {
+    stageCorrectCount++;
+  } else {
+    alert(`❌ ยังไม่ถูกครับ คำนี้แปลว่า "${targetItem.th}" (${targetItem.read})`);
+  }
+  activeQuestionIdx++;
+  renderLearnQuestion();
+}
+
+// ================= ฝึกกับ AI =================
 function startAiScenario(type) {
   const chatBox = document.getElementById("aiChatBox");
   const choicesBox = document.getElementById("aiChoicesBox");
@@ -360,6 +613,14 @@ function replyAiScenarioByIndex(idx) {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+// ================= ระบบจัดการสิทธิ์ PRO & ข้อมูลผู้พัฒนา =================
+function openDevModal() { document.getElementById("devModal").classList.remove("hidden"); }
+function closeDevModal() { document.getElementById("devModal").classList.add("hidden"); }
+function copyLineId() {
+  navigator.clipboard.writeText("immaxoop");
+  alert("คัดลอก LINE ID: immaxoop เรียบร้อยแล้ว!");
+}
+
 function updateProUI() {
   const badge = document.getElementById("statusBadge");
   const btn = document.getElementById("proBtn");
@@ -367,22 +628,16 @@ function updateProUI() {
   if (isProUser && badge && btn) {
     badge.textContent = `PRO ★ ${savedKey}`;
     badge.className = "text-xs bg-amber-400 text-blue-950 px-3 py-1 rounded-full font-bold shadow";
-    btn.classList.add("hidden"); // ซ่อนปุ่ม "ปลดล็อก Pro" ทันทีเมื่อเป็น Pro แล้ว
+    btn.classList.add("hidden");
   } else if (badge && btn) {
     badge.textContent = "ฟรี";
     badge.className = "text-xs bg-blue-800 px-2 py-0.5 rounded text-blue-200";
-    btn.classList.remove("hidden"); // แสดงปุ่ม "ปลดล็อก Pro" เมื่อยังเป็นเวอร์ชันฟรี
+    btn.classList.remove("hidden");
   }
 }
 
-
-function openProModal() {
-  document.getElementById("proModal").classList.remove("hidden");
-}
-
-function closeProModal() {
-  document.getElementById("proModal").classList.add("hidden");
-}
+function openProModal() { document.getElementById("proModal").classList.remove("hidden"); }
+function closeProModal() { document.getElementById("proModal").classList.add("hidden"); }
 
 async function activateLicense() {
   const key = document.getElementById("licenseInput").value.trim().toUpperCase();
@@ -443,24 +698,15 @@ function openBigScreenById(id) {
   document.getElementById("bigScreenModal").classList.remove("hidden");
 }
 
-function closeBigScreen() {
-  document.getElementById("bigScreenModal").classList.add("hidden");
-}
-
-function handleInstallClick() {
-  document.getElementById("installGuideModal").classList.remove("hidden");
-}
+function closeBigScreen() { document.getElementById("bigScreenModal").classList.add("hidden"); }
+function handleInstallClick() { document.getElementById("installGuideModal").classList.remove("hidden"); }
 
 function switchProTab(tab) {
   const isReg = tab === "register";
   document.getElementById("proRegisterSection").classList.toggle("hidden", !isReg);
   document.getElementById("proActivateSection").classList.toggle("hidden", isReg);
-  document.getElementById("tabBtnRegister").className = isReg
-    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
-    : "py-2 rounded-lg text-slate-600";
-  document.getElementById("tabBtnActivate").className = !isReg
-    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
-    : "py-2 rounded-lg text-slate-600";
+  document.getElementById("tabBtnRegister").className = isReg ? "py-2 rounded-lg bg-blue-900 text-white shadow" : "py-2 rounded-lg text-slate-600";
+  document.getElementById("tabBtnActivate").className = !isReg ? "py-2 rounded-lg bg-blue-900 text-white shadow" : "py-2 rounded-lg text-slate-600";
 }
 
 function compressImageToBase64(file) {
@@ -470,12 +716,12 @@ function compressImageToBase64(file) {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxW = 800;
+        const maxW = 1200;
         const scale = img.width > maxW ? maxW / img.width : 1;
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.7));
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
       };
       img.onerror = reject;
       img.src = e.target.result;
