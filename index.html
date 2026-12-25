@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>คลังศัพท์ 3 ภาษา (ไทย-อังกฤษ-ฮิบรู)</title>
+  <title>Hebrew -app | คลังศัพท์ & ผู้ช่วย 3 ภาษา</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -22,8 +22,8 @@
   <header class="bg-blue-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
       <div>
-        <h1 class="text-lg font-bold tracking-wide">ศัพท์ 3 ภาษา PRO</h1>
-        <p class="text-xs text-blue-200">ไทย • อังกฤษ • ฮิบรู (พร้อมเสียง)</p>
+        <h1 class="text-lg font-bold tracking-wide">Hebrew -app</h1>
+        <p class="text-xs text-blue-200">ไทย • อังกฤษ • ฮิบรู (พร้อมเสียงจริง)</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="statusBadge" class="text-xs bg-slate-700 text-slate-200 px-2.5 py-1 rounded-full font-medium">ฟรี</span>
@@ -33,40 +33,136 @@
       </div>
     </div>
 
-    <!-- Search Bar -->
-    <div class="max-w-md mx-auto px-4 pb-3">
-      <div class="relative">
-        <input type="text" id="searchInput" placeholder="ค้นหาคำศัพท์ เช่น ไขควง, ปวดหัว, เงิน..." 
-          class="w-full bg-white text-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner">
-        <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-        </svg>
+    <!-- Search Bar (แสดงเฉพาะแท็บคลังศัพท์) -->
+    <div id="vocabHeaderTools">
+      <div class="max-w-md mx-auto px-4 pb-3">
+        <div class="relative">
+          <input type="text" id="searchInput" placeholder="ค้นหาคำศัพท์ เช่น ไขควง, ปวดหัว, เงิน..." 
+            class="w-full bg-white text-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
       </div>
-    </div>
-
-    <!-- Categories -->
-    <div class="bg-blue-950/50 py-2">
-      <div id="categoryTabs" class="max-w-md mx-auto px-4 flex gap-2 overflow-x-auto no-scrollbar">
-        <!-- ปุ่มหมวดหมู่จะถูกสร้างโดย app.js -->
+      <div class="bg-blue-950/50 py-2">
+        <div id="categoryTabs" class="max-w-md mx-auto px-4 flex gap-2 overflow-x-auto no-scrollbar"></div>
       </div>
     </div>
   </header>
 
-  <!-- Install Banner (แสดงเมื่อเปิดผ่านเบราว์เซอร์) -->
-  <div id="installBanner" class="hidden max-w-md mx-auto px-4 pt-3">
+  <!-- Install Banner -->
+  <div id="installBanner" class="max-w-md mx-auto px-4 pt-3">
     <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex justify-between items-center shadow-sm">
       <div class="text-xs text-blue-900">
         <p class="font-bold">ติดตั้งลงหน้าจอมือถือ</p>
-        <p class="text-blue-700">เปิดใช้งานได้ทันทีแม้ไม่มีอินเทอร์เน็ต</p>
+        <p class="text-blue-700">เปิดใช้งานเต็มจอเหมือนแอปฯ จริง</p>
       </div>
-      <button id="installBtn" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">ติดตั้งแอปฯ</button>
+      <button onclick="handleInstallClick()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">วิธีติดตั้ง</button>
     </div>
   </div>
 
-  <!-- Main Content: Word Cards -->
-  <main class="max-w-md mx-auto px-4 pt-4 space-y-3" id="vocabList">
-    <!-- การ์ดคำศัพท์จะถูกสร้างโดย app.js -->
-  </main>
+  <!-- TAB 1: คลังคำศัพท์ (Vocab) -->
+  <main id="tab-vocab" class="max-w-md mx-auto px-4 pt-4 space-y-3"></main>
+
+  <!-- TAB 2: โต้ตอบเรียลไทม์ (Real-Time Translator) -->
+  <section id="tab-realtime" class="hidden max-w-md mx-auto px-4 pt-4 space-y-4">
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-blue-950 text-base">🎙️ แปลและสื่อสารหน้างานสด</h2>
+        <span class="text-[11px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-semibold">Real-time</span>
+      </div>
+      <p class="text-xs text-slate-500">พิมพ์ข้อความหรือกดปุ่มไมค์เพื่อพูดภาษาไทย ระบบจะแปลเป็นฮิบรูและออกเสียงให้ทันที</p>
+      
+      <textarea id="rtInput" rows="2" placeholder="พิมพ์ภาษาไทยที่นี่ เช่น พรุ่งนี้ขอหยุดงาน 1 วันครับ..." 
+        class="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600"></textarea>
+      
+      <div class="flex gap-2">
+        <button onclick="startVoiceInput('th-TH')" id="micBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1 border border-slate-300">
+          🎤 กดพูดภาษาไทย
+        </button>
+        <button onclick="translateRealtime()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs shadow">
+          แปลเป็นฮิบรูทันที →
+        </button>
+      </div>
+
+      <!-- กล่องแสดงผลลัพธ์แปลสด -->
+      <div id="rtResultBox" class="hidden bg-blue-50 rounded-xl p-4 border border-blue-200 space-y-3 mt-2">
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-blue-700 font-semibold">ภาษาฮิบรู (ยื่นให้คู่สนทนาอ่าน/ฟัง):</span>
+          <button onclick="speakHebrewSafe(document.getElementById('rtHeText').textContent)" class="bg-blue-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow">
+            🔊 กดฟังเสียงฮิบรู
+          </button>
+        </div>
+        <p id="rtHeText" class="text-2xl font-bold text-blue-950 text-right" dir="rtl"></p>
+        <p id="rtEnText" class="text-xs text-slate-600 border-t border-blue-100 pt-2"></p>
+      </div>
+    </div>
+
+    <!-- ปุ่มฟังเสียงอีกฝ่าย (ฮิบรู -> ไทย) -->
+    <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 space-y-2">
+      <h3 class="font-bold text-amber-900 text-sm">👂 ฟังหัวหน้างานพูด (ฮิบรู → ไทย)</h3>
+      <p class="text-xs text-amber-800">กดปุ่มด้านล่างแล้วยื่นไมค์ให้คนอิสราเอลพูด ระบบจะถอดเสียงเป็นตัวหนังสือและแปลไทยให้คุณ</p>
+      <button onclick="startHebrewToThai()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-xl text-xs shadow">
+        🎤 กดรับเสียงพูดภาษาฮิบรู
+      </button>
+      <div id="heToThResult" class="hidden bg-white p-3 rounded-xl border border-amber-200 text-xs space-y-1"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: เรียนรู้กับ AI (AI Tutor) -->
+  <section id="tab-ai" class="hidden max-w-md mx-auto px-4 pt-4 space-y-3">
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+      <div class="flex justify-between items-center">
+        <h2 class="font-bold text-blue-950 text-base">🤖 ฝึกสนทนาจำลองสถานการณ์</h2>
+        <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">AI Tutor</span>
+      </div>
+      <p class="text-xs text-slate-500">เลือกสถานการณ์ที่อยากฝึก AI จะจำลองบทสนทนาทีละขั้นพร้อมคำอ่านไทย</p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="startAiScenario('factory')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
+          <p class="text-xs font-bold text-blue-900">🏭 คุยกับหัวหน้างาน</p>
+          <p class="text-[10px] text-slate-500">รับคำสั่ง & รายงานผล</p>
+        </button>
+        <button onclick="startAiScenario('market')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
+          <p class="text-xs font-bold text-blue-900">🛒 ซื้อของในตลาด</p>
+          <p class="text-[10px] text-slate-500">ถามราคา & ต่อรอง</p>
+        </button>
+        <button onclick="startAiScenario('doctor')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
+          <p class="text-xs font-bold text-blue-900">🏥 ไปร้านขายยา/หมอ</p>
+          <p class="text-[10px] text-slate-500">บอกอาการเจ็บป่วย</p>
+        </button>
+        <button onclick="startAiScenario('salary')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-2.5 rounded-xl text-left">
+          <p class="text-xs font-bold text-blue-900">💰 ถามเรื่องเงินเดือน/OT</p>
+          <p class="text-[10px] text-slate-500">เช็กชั่วโมงทำงาน</p>
+        </button>
+      </div>
+
+      <!-- กล่องแชทฝึกพูด -->
+      <div id="aiChatBox" class="bg-slate-50 rounded-xl p-3 border border-slate-200 min-h-[220px] max-h-[340px] overflow-y-auto space-y-3 text-xs">
+        <div class="text-center text-slate-400 py-10">เลือกหัวข้อด้านบนเพื่อเริ่มฝึกสนทนาได้เลยครับ</div>
+      </div>
+
+      <div id="aiReplyChoices" class="space-y-1.5"></div>
+    </div>
+  </section>
+
+  <!-- Bottom Navigation Bar (เมนู 3 แท็บด้านล่าง) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-3">
+      <button onclick="switchTab('vocab')" id="nav-vocab" class="py-2.5 flex flex-col items-center justify-center text-blue-700 font-bold border-t-2 border-blue-700">
+        <span class="text-lg">📚</span>
+        <span class="text-[11px]">คลังคำศัพท์</span>
+      </button>
+      <button onclick="switchTab('realtime')" id="nav-realtime" class="py-2.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-lg">🎙️</span>
+        <span class="text-[11px]">โต้ตอบสด</span>
+      </button>
+      <button onclick="switchTab('ai')" id="nav-ai" class="py-2.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-lg">🤖</span>
+        <span class="text-[11px]">ฝึกกับ AI</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Modal: กรอกรหัสปลดล็อก Pro -->
   <div id="proModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
@@ -77,31 +173,19 @@
         <h2 class="text-xl font-bold text-slate-800">ปลดล็อกคำศัพท์ทั้งหมด</h2>
         <p class="text-xs text-slate-500 mt-1">เข้าถึงประโยคหน้างาน โรงพยาบาล ธุรกรรม และใช้งานแบบออฟไลน์ได้ 100%</p>
       </div>
-
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">กรอกรหัสเปิดใช้งาน (License Key)</label>
-          <input type="text" id="licenseInput" placeholder="เช่น PRO-8899-TH" 
-            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase tracking-wider text-sm focus:outline-none focus:border-blue-600">
+          <input type="text" id="licenseInput" placeholder="เช่น TEST-PRO" 
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase tracking-wider text-sm">
           <p id="licenseMsg" class="text-xs mt-1 text-center hidden"></p>
         </div>
-
-        <button onclick="activateLicense()" id="activateBtn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-xl shadow transition">
-          ยืนยันรหัสปลดล็อก
-        </button>
-
-        <div class="border-t border-slate-100 pt-3 text-center">
-          <p class="text-xs text-slate-500 mb-2">ยังไม่มีรหัสใช่ไหม? สั่งซื้อผ่าน LINE (ชำระ PromptPay รับรหัสทันที)</p>
-          <a href="https://line.me/ti/p/~YOUR_LINE_ID" target="_blank" 
-            class="inline-flex items-center justify-center gap-2 w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
-            <span>สั่งซื้อรหัส Pro (399.-)</span>
-          </a>
-        </div>
+        <button onclick="activateLicense()" id="activateBtn" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl shadow">ยืนยันรหัสปลดล็อก</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: ขยายตัวหนังสือเต็มจอ (Show Big Screen) -->
+  <!-- Modal: ขยายตัวหนังสือเต็มจอ -->
   <div id="bigScreenModal" class="hidden fixed inset-0 bg-slate-950 text-white z-50 flex flex-col justify-between p-6">
     <div class="flex justify-between items-center">
       <span class="text-xs text-slate-400">ยื่นหน้าจอนี้ให้อีกฝ่ายอ่าน</span>
@@ -112,9 +196,22 @@
       <p id="bigHe" class="text-5xl font-bold leading-tight tracking-wide" dir="rtl"></p>
       <p id="bigEn" class="text-2xl text-blue-300 font-semibold"></p>
     </div>
-    <button id="bigAudioBtn" class="w-full bg-blue-600 py-4 rounded-2xl font-bold text-lg shadow-lg flex items-center justify-center gap-2">
-      🔊 กดฟังเสียงออกเสียง
-    </button>
+    <button id="bigAudioBtn" class="w-full bg-blue-600 py-4 rounded-2xl font-bold text-lg shadow-lg">🔊 กดฟังเสียงออกเสียง</button>
+  </div>
+
+  <!-- Modal: แนะนำวิธีติดตั้งลงหน้าจอมือถือ -->
+  <div id="installGuideModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-slate-800">📲 วิธีติดตั้งลงหน้าจอมือถือ</h3>
+        <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="text-slate-400">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-3 rounded-xl">
+        <p><strong>สำหรับ Android (Chrome):</strong> กดจุด 3 จุดมุมขวาบน ⋮ → เลือก <strong>"เพิ่มลงในหน้าจอหลัก"</strong> หรือ <strong>"ติดตั้งแอป"</strong></p>
+        <p><strong>สำหรับ iPhone (Safari):</strong> กดปุ่มแชร์ด้านล่าง ⍗ → เลื่อนลงเลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong></p>
+      </div>
+      <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="w-full bg-blue-900 text-white py-2 rounded-xl text-xs font-bold">เข้าใจแล้ว</button>
+    </div>
   </div>
 
   <script src="app.js"></script>
