@@ -151,8 +151,12 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
+function getVocabContainer() {
+  return document.getElementById("vocabContainer") || document.getElementById("vocabList");
+}
+
 async function loadVocabFromSheet(forceRefresh = false) {
-  const container = document.getElementById("vocabList");
+  const container = getVocabContainer();
   const cached = localStorage.getItem("3lang_vocab_cache");
 
   if (cached && !forceRefresh) {
@@ -180,24 +184,8 @@ async function loadVocabFromSheet(forceRefresh = false) {
   }
 }
 
-function setCategory(cat) {
-  currentCategory = cat;
-  document.querySelectorAll(".cat-btn").forEach(btn => {
-    const isSelected = btn.getAttribute("data-cat") === cat;
-    btn.className = isSelected
-      ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white shadow-sm"
-      : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200";
-  });
-  renderVocab();
-}
-
-function filterVocab() {
-  searchQuery = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-  renderVocab();
-}
-
 function renderVocab() {
-  const container = document.getElementById("vocabList");
+  const container = getVocabContainer();
   if (!container) return;
 
   const filtered = VOCAB_DATA.filter(item => {
@@ -211,6 +199,72 @@ function renderVocab() {
       (item.he_read && item.he_read.toLowerCase().includes(searchQuery))
     );
   });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำสั้นๆ เช่น "ไก่", "สว่าน", "ปวดหัว"</div>`;
+    return;
+  }
+
+  const displayItems = filtered.slice(0, 150);
+  const catNames = {
+    workshop: "🛠️ งานช่าง/โรงงาน",
+    daily: "🛒 ชีวิตประจำวัน",
+    medical: "🏥 โรงพยาบาล/ยา",
+    money: "💰 เงินเดือน/เอกสาร"
+  };
+
+  let html = `<div class="text-[11px] text-slate-500 px-1 flex justify-between">
+    <span>พบ ${filtered.length.toLocaleString()} รายการ ${filtered.length > 150 ? "(แสดง 150 รายการแรก พิมพ์ค้นหาเพื่อเจาะจง)" : ""}</span>
+    <span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span>
+  </div>`;
+
+  displayItems.forEach(item => {
+    const locked = item.tier === "pro" && !isProUser;
+    const catLabel = catNames[item.category] || item.category;
+
+    if (locked) {
+      html += `
+      <div onclick="openProModal()" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer hover:border-amber-400 transition">
+        <div class="space-y-1">
+          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${catLabel}</span>
+          <h3 class="font-bold text-slate-800 text-sm">${item.th}</h3>
+          <p class="text-xs text-slate-400 blur-[3px] select-none">שלום תודה רבה • ซ่อนคำอ่านฮิบรู</p>
+        </div>
+        <div class="shrink-0 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+          <span>🔒</span><span>Pro</span>
+        </div>
+      </div>`;
+    } else {
+      const safeHe = item.he.replace(/'/g, "\\'");
+      html += `
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catLabel}</span>
+            <h3 class="font-bold text-slate-900 text-base mt-1">${item.th}</h3>
+            <p class="text-xs text-slate-500">${item.en}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="speakHebrewSafe('${safeHe}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 p-2.5 rounded-xl font-bold text-xs shadow-sm active:scale-95 transition" title="ฟังเสียงอ่าน">
+              🔊 ฟัง
+            </button>
+            <button onclick="openBigScreenById('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold active:scale-95 transition" title="ขยายตัวใหญ่ให้คนอิสราเอลอ่าน">
+              ⛶
+            </button>
+          </div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 flex flex-col items-end">
+          <p dir="rtl" class="text-xl font-extrabold text-blue-950 tracking-wide">${item.he}</p>
+          <p class="text-xs font-bold text-amber-700 mt-0.5">🗣️ อ่านว่า: ${item.he_read}</p>
+        </div>
+        ${item.note ? `<p class="text-[11px] text-slate-500">💡 ${item.note}</p>` : ""}
+      </div>`;
+    }
+  });
+
+  container.innerHTML = html;
+}
+
 
   if (filtered.length === 0) {
     container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำสั้นๆ เช่น "ไก่", "สว่าน", "ปวดหัว"</div>`;
