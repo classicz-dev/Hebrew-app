@@ -209,4 +209,28 @@
       <span class="text-xs bg-blue-800 px-3 py-1 rounded-full">ยื่นหน้าจอนี้ให้คนอิสราเอลอ่าน</span>
       <button onclick="closeBigScreen()" class="bg-white/20 hover:bg-white/30 px-3.5 py-1.5 rounded-full text-sm font-bold">✕ ปิด</button>
     </div>
-    <div class="text-center space-y-6 my
+    <div class="text-center space-y-6 my-auto">
+      <p id="bigTh" class="text-lg text-blue-200 font-medium"></p>
+      <p id="bigHe" dir="rtl" class="text-4xl sm:text-5xl font-extrabold leading-relaxed text-amber-300"></p>
+      <p id="bigRead" class="text-base text-white/90"></p>
+    </div>
+    <button id="bigAudioBtn" class="w-full bg-amber-400 text-blue-950 font-extrabold py-4 rounded-2xl text-lg shadow-lg active:scale-95 transition">
+      🔊 กดเพื่อออกเสียงภาษาฮิบรู
+    </button>
+  </div>
+
+  <!-- Modal: วิธีติดตั้งลงหน้าจอมือถือ -->
+  <div id="installGuideModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 relative">
+      <button onclick="document.getElementById('installGuideModal').classList.add('hidden')" class="absolute top-3 right-3 text-slate-400 font-bold text-lg">✕</button>
+      <h3 class="font-bold text-base text-blue-950">📲 วิธีติดตั้งแอปฯ ลงหน้าจอมือถือ</h3>
+      <div class="text-xs text-slate-700 space-y-2">
+        <p><b>🤖 สำหรับ Android (Chrome):</b><br>กดปุ่มจุด 3 จุด <b>(⋮)</b> มุมขวาบน -> เลือก <b>"เพิ่มลงในหน้าจอหลัก (Add to Home screen)"</b> -> กดติดตั้ง</p>
+        <p><b>🍎 สำหรับ iPhone (Safari):</b><br>กดปุ่ม <b>แชร์ (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น)</b> ด้านล่าง -> เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"</b></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
