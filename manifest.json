@@ -1,0 +1,24 @@
+{
+  "name": "3Lang Work & Life - คลังศัพท์ 3 ภาษา",
+  "short_name": "ศัพท์ 3 ภาษา",
+  "description": "คลังคำศัพท์และประโยคเอาตัวรอด ไทย-อังกฤษ-ฮิบรู พร้อมเสียงอ่าน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
