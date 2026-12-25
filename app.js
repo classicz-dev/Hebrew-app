@@ -1,7 +1,5 @@
 
-
 const API_URL = "https://script.google.com/macros/s/AKfycbyeda1O1hCLvK_DFquHPeHlNN5AtlySaam-28w4bpzEtuQZ_GuzpZe6ZH7T4BL3pu4M/exec";
-
 let VOCAB_DATA = [];
 let currentCategory = "all";
 let searchQuery = "";
@@ -151,12 +149,8 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 }
 
-function getVocabContainer() {
-  return document.getElementById("vocabContainer") || document.getElementById("vocabList");
-}
-
 async function loadVocabFromSheet(forceRefresh = false) {
-  const container = getVocabContainer();
+  const container = document.getElementById("vocabList");
   const cached = localStorage.getItem("3lang_vocab_cache");
 
   if (cached && !forceRefresh) {
@@ -184,8 +178,24 @@ async function loadVocabFromSheet(forceRefresh = false) {
   }
 }
 
+function setCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    const isSelected = btn.getAttribute("data-cat") === cat;
+    btn.className = isSelected
+      ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white shadow-sm"
+      : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+  });
+  renderVocab();
+}
+
+function filterVocab() {
+  searchQuery = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  renderVocab();
+}
+
 function renderVocab() {
-  const container = getVocabContainer();
+  const container = document.getElementById("vocabList");
   if (!container) return;
 
   const filtered = VOCAB_DATA.filter(item => {
@@ -210,73 +220,7 @@ function renderVocab() {
     workshop: "🛠️ งานช่าง/โรงงาน",
     daily: "🛒 ชีวิตประจำวัน",
     medical: "🏥 โรงพยาบาล/ยา",
-    money: "💰 เงินเดือน/เอกสาร"
-  };
-
-  let html = `<div class="text-[11px] text-slate-500 px-1 flex justify-between">
-    <span>พบ ${filtered.length.toLocaleString()} รายการ ${filtered.length > 150 ? "(แสดง 150 รายการแรก พิมพ์ค้นหาเพื่อเจาะจง)" : ""}</span>
-    <span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span>
-  </div>`;
-
-  displayItems.forEach(item => {
-    const locked = item.tier === "pro" && !isProUser;
-    const catLabel = catNames[item.category] || item.category;
-
-    if (locked) {
-      html += `
-      <div onclick="openProModal()" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer hover:border-amber-400 transition">
-        <div class="space-y-1">
-          <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${catLabel}</span>
-          <h3 class="font-bold text-slate-800 text-sm">${item.th}</h3>
-          <p class="text-xs text-slate-400 blur-[3px] select-none">שלום תודה רבה • ซ่อนคำอ่านฮิบรู</p>
-        </div>
-        <div class="shrink-0 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
-          <span>🔒</span><span>Pro</span>
-        </div>
-      </div>`;
-    } else {
-      const safeHe = item.he.replace(/'/g, "\\'");
-      html += `
-      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
-        <div class="flex justify-between items-start gap-2">
-          <div>
-            <span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catLabel}</span>
-            <h3 class="font-bold text-slate-900 text-base mt-1">${item.th}</h3>
-            <p class="text-xs text-slate-500">${item.en}</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="speakHebrewSafe('${safeHe}')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 p-2.5 rounded-xl font-bold text-xs shadow-sm active:scale-95 transition" title="ฟังเสียงอ่าน">
-              🔊 ฟัง
-            </button>
-            <button onclick="openBigScreenById('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2.5 rounded-xl text-xs font-bold active:scale-95 transition" title="ขยายตัวใหญ่ให้คนอิสราเอลอ่าน">
-              ⛶
-            </button>
-          </div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 flex flex-col items-end">
-          <p dir="rtl" class="text-xl font-extrabold text-blue-950 tracking-wide">${item.he}</p>
-          <p class="text-xs font-bold text-amber-700 mt-0.5">🗣️ อ่านว่า: ${item.he_read}</p>
-        </div>
-        ${item.note ? `<p class="text-[11px] text-slate-500">💡 ${item.note}</p>` : ""}
-      </div>`;
-    }
-  });
-
-  container.innerHTML = html;
-}
-
-
-  if (filtered.length === 0) {
-    container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำสั้นๆ เช่น "ไก่", "สว่าน", "ปวดหัว"</div>`;
-    return;
-  }
-
-  const displayItems = filtered.slice(0, 150);
-  const catNames = {
-    workshop: "🛠️ งานช่าง/โรงงาน",
-    daily: "🛒 ชีวิตประจำวัน",
-    medical: "🏥 โรงพยาบาล/ยา",
-    money: "💰 เงินเดือน/เอกสาร"
+    money: "💰 เงินเดือน/เวลา"
   };
 
   let html = `<div class="text-[11px] text-slate-500 px-1 flex justify-between">
@@ -332,15 +276,51 @@ function renderVocab() {
 }
 
 function switchTab(tab) {
-  const isVocab = tab === "vocab";
-  document.getElementById("vocabSection").classList.toggle("hidden", !isVocab);
-  document.getElementById("aiSection").classList.toggle("hidden", isVocab);
-  document.getElementById("tabVocab").className = isVocab
-    ? "flex-1 py-2 text-sm font-bold text-blue-900 border-b-2 border-blue-900"
-    : "flex-1 py-2 text-sm font-semibold text-slate-500";
-  document.getElementById("tabAI").className = !isVocab
-    ? "flex-1 py-2 text-sm font-bold text-blue-900 border-b-2 border-blue-900"
-    : "flex-1 py-2 text-sm font-semibold text-slate-500";
+  document.getElementById("vocabSection").classList.toggle("hidden", tab !== "vocab");
+  document.getElementById("liveSection").classList.toggle("hidden", tab !== "live");
+  document.getElementById("aiSection").classList.toggle("hidden", tab !== "ai");
+
+  document.getElementById("tabVocab").className = tab === "vocab"
+    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
+    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
+  document.getElementById("tabLive").className = tab === "live"
+    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
+    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
+  document.getElementById("tabAI").className = tab === "ai"
+    ? "flex-1 py-2.5 text-xs font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5"
+    : "flex-1 py-2.5 text-xs font-semibold text-slate-500 flex flex-col items-center gap-0.5";
+}
+
+function searchLiveMatch() {
+  const q = (document.getElementById("liveInput").value || "").trim().toLowerCase();
+  const box = document.getElementById("liveResultBox");
+  if (!q) return alert("กรุณาพิมพ์ข้อความภาษาไทยที่ต้องการค้นหาครับ");
+
+  const matches = VOCAB_DATA.filter(x => x.th && x.th.toLowerCase().includes(q)).slice(0, 5);
+  if (matches.length === 0) {
+    box.innerHTML = `<p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">ไม่พบประโยคที่ตรงเป๊ะในคลัง กดปุ่มสีเขียว <b>"แปลสดผ่าน Google Translate"</b> ด้านบนได้เลยครับ</p>`;
+    return;
+  }
+
+  box.innerHTML = matches.map(m => {
+    const safeHe = m.he.replace(/'/g, "\\'");
+    return `
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+      <p class="text-xs font-bold text-slate-800">${m.th}</p>
+      <p dir="rtl" class="text-xl font-extrabold text-blue-950 text-right">${m.he}</p>
+      <p class="text-xs font-semibold text-amber-700 text-right">🗣️ ${m.he_read}</p>
+      <div class="flex gap-2 pt-1">
+        <button onclick="speakHebrewSafe('${safeHe}')" class="flex-1 bg-blue-100 text-blue-900 font-bold py-1.5 rounded-lg text-xs">🔊 ฟังเสียง</button>
+        <button onclick="openBigScreenById('${m.id}')" class="flex-1 bg-slate-200 text-slate-800 font-bold py-1.5 rounded-lg text-xs">⛶ ขยายเต็มจอ</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openGoogleTranslateLive() {
+  const q = (document.getElementById("liveInput").value || "").trim();
+  const url = `https://translate.google.com/?sl=th&tl=iw&text=${encodeURIComponent(q)}&op=translate`;
+  window.open(url, "_blank");
 }
 
 function startAiScenario(type) {
@@ -388,7 +368,7 @@ function updateProUI() {
     badge.textContent = `PRO ★ ${savedKey}`;
     badge.className = "text-xs bg-amber-400 text-blue-950 px-2 py-0.5 rounded font-bold";
   } else if (badge) {
-    badge.textContent = "เวอร์ชันทดลองใช้ฟรี";
+    badge.textContent = "ฟรี";
     badge.className = "text-xs bg-blue-800 px-2 py-0.5 rounded text-blue-200";
   }
 }
@@ -585,7 +565,6 @@ async function verifyProStatusInBackground() {
   }
 }
 
-// เริ่มต้นทำงานทันทีเมื่อเปิดแอปฯ
 updateProUI();
 loadVocabFromSheet();
 verifyProStatusInBackground();
