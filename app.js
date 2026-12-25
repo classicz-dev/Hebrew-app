@@ -172,6 +172,8 @@ async function activateLicense() {
     const data = await res.json();
     if (data.valid) {
       localStorage.setItem("3lang_pro_active", "true"); isProUser = true; updateProUI(); renderVocab(); closeProModal();
+      localStorage.setItem("3lang_pro_active", "true"); localStorage.setItem("3lang_pro_key", key); isProUser = true; updateProUI(); renderVocab();
+      
       alert("🎉 " + (data.message || "ปลดล็อกเวอร์ชัน Pro เรียบร้อยแล้ว!"));
     } else {
       msg.textContent = "❌ " + (data.message || "รหัสไม่ถูกต้องหรือถูกใช้งานครบจำนวนเครื่องแล้ว");
@@ -192,3 +194,111 @@ function openBigScreenById(id) {
 
 function closeBigScreen() { document.getElementById("bigScreenModal").classList.add("hidden"); }
 function handleInstallClick() { document.getElementById("installGuideModal").classList.remove("hidden"); }
+function switchProTab(tab) {
+  const isReg = tab === "register";
+  document.getElementById("proRegisterSection").classList.toggle("hidden", !isReg);
+  document.getElementById("proActivateSection").classList.toggle("hidden", isReg);
+  document.getElementById("tabBtnRegister").className = isReg
+    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
+    : "py-2 rounded-lg text-slate-600";
+  document.getElementById("tabBtnActivate").className = !isReg
+    ? "py-2 rounded-lg bg-blue-900 text-white shadow"
+    : "py-2 rounded-lg text-slate-600";
+}
+
+function compressImageToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxW = 800;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitAutoRegister() {
+  const customer = document.getElementById("regCustomerName").value.trim();
+  const method = document.getElementById("regPayMethod").value;
+  const fileInput = document.getElementById("regSlipFile");
+  const msg = document.getElementById("regMsg");
+  const btn = document.getElementById("autoRegBtn");
+
+  if (!customer) return alert("กรุณากรอกชื่อเล่นหรือเบอร์ติดต่อครับ");
+  if (!fileInput.files || fileInput.files.length === 0) return alert("กรุณาแนบรูปสลิปการโอนเงินก่อนยืนยันครับ");
+
+  btn.disabled = true;
+  btn.textContent = "⏳ กำลังอัปโหลดสลิปและตรวจสอบ...";
+  msg.classList.add("hidden");
+
+  try {
+    const slipBase64 = await compressImageToBase64(fileInput.files[0]);
+    const res = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "autoRegister",
+        customer: customer,
+        method: method,
+        device: getDeviceId(),
+        slipBase64: slipBase64,
+        mimeType: "image/jpeg"
+      })
+    });
+    const data = await res.json();
+    if (data.success && data.key) {
+      localStorage.setItem("3lang_pro_active", "true");
+      localStorage.setItem("3lang_pro_key", data.key);
+      isProUser = true;
+      updateProUI();
+      renderVocab();
+      closeProModal();
+      alert(`🎉 สมัครสมาชิกสำเร็จ!\nรหัสของคุณคือ: ${data.key}\n(กรุณาแคปหน้าจอรหัสนี้เก็บไว้ สำหรับใช้ลงทะเบียนเครื่องที่ 2 ได้ฟรีครับ)`);
+    } else {
+      msg.textContent = "❌ " + (data.message || "เกิดข้อผิดพลาด กรุณาลองใหม่");
+      msg.className = "text-xs text-center text-red-600 font-bold";
+      msg.classList.remove("hidden");
+    }
+  } catch (err) {
+    msg.textContent = "⚠️ ไม่สามารถส่งข้อมูลได้ กรุณาเช็กอินเทอร์เน็ตแล้วลองอีกครั้ง";
+    msg.className = "text-xs text-center text-amber-600 font-bold";
+    msg.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🚀 ยืนยันโอนเงิน & รับรหัสอัตโนมัติทันที";
+  }
+}
+
+async function verifyProStatusInBackground() {
+  const savedKey = localStorage.getItem("3lang_pro_key");
+  const isPro = localStorage.getItem("3lang_pro_active") === "true";
+  if (!isPro || !savedKey) return;
+
+  try {
+    const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(savedKey)}&device=${encodeURIComponent(getDeviceId())}`);
+    const data = await res.json();
+    
+    if (data && data.valid === false) {
+      localStorage.removeItem("3lang_pro_active");
+      localStorage.removeItem("3lang_pro_key");
+      isProUser = false;
+      updateProUI();
+      renderVocab();
+      alert("⚠️ สิทธิ์การใช้งาน PRO ของคุณถูกระงับหรือถูกยกเลิกจากระบบ\n(" + (data.message || "กรุณาติดต่อแอดมิน") + ")");
+    }
+  } catch (err) {
+    console.log("Offline mode: skipping background license check");
+  }
+}
+
+verifyProStatusInBackground();
