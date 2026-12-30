@@ -83,7 +83,7 @@
       <div id="vocabList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ส่วนที่ 2: โต้ตอบสด 2 ภาษา -->
+    <!-- ส่วนที่ 2: โต้ตอบสด 2 ภาษา (ปรับปุ่มไมค์ขนาดใหญ่ชัดเจน ไม่หายแน่นอน) -->
     <section id="liveSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
         <div class="flex items-center justify-between">
@@ -92,14 +92,14 @@
         </div>
 
         <!-- ฝั่งเราพูดไทย -->
-        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 space-y-2">
-          <div class="flex justify-between items-center gap-2">
-            <span class="text-xs font-bold text-blue-900">🇹🇭 ฝั่งคุณ (พูดหรือพิมพ์ไทย)</span>
-            <button type="button" id="micThBtn" class="bg-blue-600 active:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow flex items-center gap-1 cursor-pointer">
-              <span>🎤</span><span>กดพูดไทย</span>
-            </button>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-blue-900">🇹🇭 ฝั่งคุณ (พูดหรือพิมพ์ภาษาไทย)</span>
           </div>
-          <textarea id="liveThaiInput" rows="2" placeholder="กดปุ่มไมค์ด้านบนเพื่อพูด หรือพิมพ์ข้อความภาษาไทยที่นี่..."
+          <button type="button" id="micThBtn" class="w-full bg-blue-600 active:bg-blue-700 text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-lg">🎤</span><span>กดปุ่มนี้เพื่อพูดภาษาไทย</span>
+          </button>
+          <textarea id="liveThaiInput" rows="2" placeholder="กดปุ่มไมค์สีน้ำเงินด้านบนเพื่อพูด หรือพิมพ์ภาษาไทยที่นี่..."
             class="w-full bg-white border border-blue-200 rounded-xl p-2.5 text-sm focus:outline-none"></textarea>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="btnTransTh" class="bg-blue-900 active:bg-blue-950 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">
@@ -116,14 +116,14 @@
         </div>
 
         <!-- ฝั่งคนอิสราเอลพูดฮิบรู -->
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
-          <div class="flex justify-between items-center gap-2">
-            <span class="text-xs font-bold text-emerald-950">🇮🇱 ฝั่งคนอิสราเอล (พูดฮิบรู)</span>
-            <button type="button" id="micHeBtn" class="bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow flex items-center gap-1 cursor-pointer">
-              <span>🎤</span><span>กดฟังฮิบรู</span>
-            </button>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-emerald-950">🇮🇱 ฝั่งคนอิสราเอล (พูดภาษาฮิบรู)</span>
           </div>
-          <textarea id="liveHebrewInput" dir="rtl" rows="2" placeholder="กดปุ่มไมค์สีเขียวแล้วยื่นให้คนอิสราเอลพูด..."
+          <button type="button" id="micHeBtn" class="w-full bg-emerald-600 active:bg-emerald-700 text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-lg">🎤</span><span>กดปุ่มนี้แล้วยื่นให้คนอิสราเอลพูด</span>
+          </button>
+          <textarea id="liveHebrewInput" dir="rtl" rows="2" placeholder="กดปุ่มไมค์สีเขียวด้านบน แล้วให้คนอิสราเอลพูด..."
             class="w-full bg-white border border-emerald-200 rounded-xl p-2.5 text-base font-bold text-right focus:outline-none"></textarea>
           <button type="button" id="btnTransHe" class="w-full bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">
             🇹🇭 แปลเป็นภาษาไทยให้เราอ่าน
@@ -147,12 +147,15 @@
           <span id="learnTotalStars" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-full">⭐ 0/4 ด่าน</span>
         </div>
 
-        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-[11px] font-bold gap-1">
           <button type="button" id="modeShadowBtn" class="py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer">
-            🗣️ ฝึกพูด Shadowing
+            🗣️ ฝึกพูด
           </button>
           <button type="button" id="modeQuizBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">
-            🎧 ฟังเสียงจับคู่คำ
+            🎧 จับคู่คำ
+          </button>
+          <button type="button" id="modePosBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">
+            📖 ชนิดของคำ
           </button>
         </div>
 
@@ -161,7 +164,31 @@
       </div>
     </section>
 
-    <!-- ส่วนที่ 4: ฝึกกับ AI -->
+    <!-- ส่วนที่ 4: เมนูการเรียนเกี่ยวกับชนิดของคำโดยละเอียด (Parts of Speech) -->
+    <section id="posSection" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full">GRAMMAR & PARTS OF SPEECH</span>
+          <h2 class="text-base font-extrabold text-blue-950 mt-1">📖 คู่มือชนิดของคำโดยละเอียด (ฮิบรู • อังกฤษ • ไทย)</h2>
+          <p class="text-xs text-slate-500">เข้าใจโครงสร้างคำ 6 ชนิดหลัก เพื่อผสมคำพูดและฟังคนอิสราเอลเข้าใจทันที</p>
+        </div>
+
+        <!-- แถบเลือกหมวดชนิดของคำ -->
+        <div id="posFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-pos="all" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white shadow-sm cursor-pointer">ทั้งหมด (6 ชนิด)</button>
+          <button type="button" data-pos="noun" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">1. คำนาม (Nouns)</button>
+          <button type="button" data-pos="verb" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">2. คำกริยา (Verbs)</button>
+          <button type="button" data-pos="adj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">3. คำคุณศัพท์ (Adjectives)</button>
+          <button type="button" data-pos="pron" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">4. คำสรรพนาม (Pronouns)</button>
+          <button type="button" data-pos="prep" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">5. คำบุพบท (Prepositions)</button>
+          <button type="button" data-pos="conj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">6. คำสันธาน (Conjunctions)</button>
+        </div>
+
+        <div id="posDetailContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 5: ฝึกกับ AI -->
     <section id="aiSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div>
@@ -181,19 +208,22 @@
 
   </main>
 
-  <!-- Bottom Navigation (4 เมนูหลัก) -->
+  <!-- Bottom Navigation (5 เมนูหลัก) -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
     <div class="max-w-lg mx-auto flex">
-      <button type="button" data-tab="vocab" id="tabVocab" class="nav-tab-btn flex-1 py-2 text-[11px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer">
+      <button type="button" data-tab="vocab" id="tabVocab" class="nav-tab-btn flex-1 py-2 text-[10px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer">
         <span class="text-base">📚</span><span>คลังศัพท์</span>
       </button>
-      <button type="button" data-tab="live" id="tabLive" class="nav-tab-btn flex-1 py-2 text-[11px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
+      <button type="button" data-tab="live" id="tabLive" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
         <span class="text-base">🎙️</span><span>โต้ตอบสด</span>
       </button>
-      <button type="button" data-tab="learn" id="tabLearn" class="nav-tab-btn flex-1 py-2 text-[11px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
+      <button type="button" data-tab="learn" id="tabLearn" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
         <span class="text-base">🎓</span><span>เรียนพื้นฐาน</span>
       </button>
-      <button type="button" data-tab="ai" id="tabAI" class="nav-tab-btn flex-1 py-2 text-[11px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
+      <button type="button" data-tab="pos" id="tabPos" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
+        <span class="text-base">📖</span><span>ชนิดของคำ</span>
+      </button>
+      <button type="button" data-tab="ai" id="tabAI" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
         <span class="text-base">🤖</span><span>ฝึกกับ AI</span>
       </button>
     </div>
@@ -336,6 +366,82 @@
     let stageCorrectCount = 0;
     let stageProgress = JSON.parse(localStorage.getItem("3lang_stage_progress") || '{"unlocked":1,"passed":[]}');
 
+    // ข้อมูลชนิดของคำโดยละเอียด (6 ชนิดหลัก)
+    const PARTS_OF_SPEECH_DATA = [
+      {
+        type: "noun",
+        badge: "1. คำนาม (Nouns • שֵׁמוֹת עֶצֶם)",
+        title: "คำนาม: ชื่อคน สัตว์ สิ่งของ สถานที่ และกฎแยกเพศ/พหูพจน์",
+        rule: "หัวใจสำคัญของคำนามฮิบรูคือ **ทุกคำมีเพศ (ชาย หรือ หญิง)** แม้แต่เครื่องมือช่าง! โดยคำนามที่ลงท้ายด้วยเสียง 'อา' (ה-) หรือ 'อัต/อิต' (ת-) มักเป็นเพศหญิง และเมื่อมีหลายชิ้นจะเติมท้ายต่างกัน: เพศชายเติม -ים (-อิม) / เพศหญิงเติม -ות (-โอต)",
+        examples: [
+          { tag: "เพศชาย (เอกพจน์)", th: "เครื่องมือ / ภาชนะ", en: "Tool", he: "כְּלִי", read: "คลี", note: "พหูพจน์: כֵּלִים (เค-ลีม) = เครื่องมือหลายชิ้น" },
+          { tag: "เพศชาย (เอกพจน์)", th: "ช่าง / คนงาน", en: "Worker", he: "עוֹבֵד", read: "โอ-เวด", note: "พหูพจน์: עוֹבְדִים (โอฟ-ดีม) = คนงานหลายคน" },
+          { tag: "เพศหญิง (ลงท้าย ה-)", th: "งาน / อาชีพ", en: "Work", he: "עֲבוֹדָה", read: "อา-โว-ดา", note: "พหูพจน์: עֲבוֹדוֹת (อา-โว-โดต) = งานหลายอย่าง" },
+          { tag: "เพศหญิง (ลงท้าย ת-)", th: "เครื่องจักร / รถยนต์", en: "Machine", he: "מְכוֹנָה", read: "เม-โค-นา", note: "พหูพจน์: מְכוֹנוֹת (เม-โค-โนต) = เครื่องจักรหลายเครื่อง" }
+        ]
+      },
+      {
+        type: "verb",
+        badge: "2. คำกริยา (Verbs • פְּעָלִים)",
+        title: "คำกริยา: การกระทำ และวิธีผันตามเพศผู้พูด (ชาย/หญิง) และเวลา",
+        rule: "ในภาษาฮิบรู **คำกริยาปัจจุบันจะเปลี่ยนเสียงตามเพศของคนทำ** (ผู้ชายพูดแบบหนึ่ง ผู้หญิงพูดเติม -ת ท้ายคำ) และถ้าเป็นคำสั่งหรือขอร้องมักใช้รูปอนาคตหรือรูปคำกริยาดิบ (ล- + กริยา)",
+        examples: [
+          { tag: "กริยา: ทำงาน", th: "ฉันทำงาน (ชายพูด / หญิงพูด)", en: "I work", he: "אֲנִי עוֹבֵד / אֲנִי עוֹבֶדֶת", read: "อา-นี โอ-เวด (ชาย) / โอ-เว-เดต (หญิง)", note: "อดีต: עָבַדְתִּי (อา-วัด-ติ) = ฉันทำไปแล้ว" },
+          { tag: "กริยา: ตัด", th: "ตัดแผ่น / ช่วยตัดหน่อย", en: "To cut", he: "לַחְתּוֹךְ", read: "ลัค-ทอค", note: "ตัวอย่าง: תַּחְתּוֹךְ פֹּה (ทัค-ทอค โป) = ตัดตรงนี้" },
+          { tag: "กริยา: เจาะรู", th: "เจาะ / สว่านเจาะ", en: "To drill", he: "לִקְדּוֹחַ", read: "ลิก-โด-อัค", note: "ตัวอย่าง: תִּקְדַּח חוֹר (ทิก-ดัค คอร์) = เจาะรู" },
+          { tag: "กริยา: ต้องการ / อยากได้", th: "ฉันต้องการ... (ชาย / หญิง)", en: "I want", he: "אֲנִי רוֹצֶה / אֲנִי רוֹצָה", read: "อา-นี โร-เซ (ชาย) / โร-ซา (หญิง)", note: "ใช้บ่อยที่สุดเวลาขอเบิกของหรือสั่งอาหาร" }
+        ]
+      },
+      {
+        type: "adj",
+        badge: "3. คำคุณศัพท์ (Adjectives • שֵׁמוֹת תֹּאַר)",
+        title: "คำคุณศัพท์: คำขยายลักษณะ (ใหญ่ เล็ก ร้อน เย็น เสีย ดี)",
+        rule: "กฎเหล็กของฮิบรูที่สลับกับภาษาอังกฤษคือ **คำคุณศัพท์ต้องวางไว้ 'หลัง' คำนามเสมอ** (เช่น 'สว่าน ใหม่' ไม่ใช่ 'ใหม่ สว่าน') และต้องผันเพศตามคำนามตัวหน้าด้วย",
+        examples: [
+          { tag: "ขนาด: ใหญ่ / เล็ก", th: "ใหญ่ (ชาย / หญิง) — เล็ก (ชาย / หญิง)", en: "Big / Small", he: "גָּדוֹל / גְּדוֹלָה — קָטָן / קְטַנָּה", read: "กา-ดอล / กโด-ลา — คา-ตัน / คทา-นา", note: "เช่น בּוֹרֶג גָּדוֹל (โบ-เรก กา-ดอล) = น็อตตัวใหญ่" },
+          { tag: "สภาพ: ใหม่ / เก่า-เสีย", th: "ใหม่ — พัง/เสีย", en: "New / Broken", he: "חָדָשׁ — מְקוּלְקָל", read: "คา-ดัช — เม-กุล-กัล", note: "เช่น מְכוֹנָה מְקוּלְקֶלֶת (เม-โค-นา เม-กุล-เค-เลต) = เครื่องจักรเสีย" },
+          { tag: "น้ำหนัก: หนัก / เบา", th: "หนัก — เบา", en: "Heavy / Light", he: "כָּבֵד — קַל", read: "คา-เวด — กัล", note: "เช่น זֶה כָּבֵד מְאוֹד (เซ คา-เวด เม-ออด) = อันนี้หนักมาก" },
+          { tag: "คุณภาพ: ดี / ไม่ดี", th: "ดี / โอเค — ไม่ดี", en: "Good / Bad", he: "טוֹב — לֹא טוֹב", read: "โทฟ — ลอ โทฟ", note: "คำติดปากคนอิสราเอล: טוֹב מְאוֹד (โทฟ เม-ออด) = ดีมาก" }
+        ]
+      },
+      {
+        type: "pron",
+        badge: "4. คำสรรพนาม (Pronouns • כִּנּוּיֵי גּוּף)",
+        title: "คำสรรพนาม: คำเรียกแทนตัวบุคคล (ฉัน คุณ เขา พวกเรา)",
+        rule: "คำว่า **'คุณ'** ในภาษาฮิบรูแยกเพศชัดเจนเวลาพูดคุยด้วย: ถ้าคุยกับผู้ชายใช้ **อา-ตา (אַתָּה)** ถ้าคุยกับผู้หญิงใช้ **อัต (אַתְּ)** ส่วนคำว่า 'ฉัน' ใช้ **อา-นี (אֲנִי)** เหมือนกันทั้งชายและหญิง",
+        examples: [
+          { tag: "บุรุษที่ 1 (ผู้พูด)", th: "ฉัน / ผม — พวกเรา", en: "I / We", he: "אֲנִי — אֲנַחְנוּ", read: "อา-นี — อา-นัค-นู", note: "ใช้ได้ทั้งผู้ชายและผู้หญิง" },
+          { tag: "บุรุษที่ 2 (คู่สนทนา)", th: "คุณ (ผู้ชาย) — คุณ (ผู้หญิง)", en: "You (m/f)", he: "אַתָּה — אַתְּ", read: "อา-ตา (ชาย) — อัต (หญิง)", note: "พหูพจน์: אַתֶּם (อา-เทม) = พวกคุณ" },
+          { tag: "บุรุษที่ 3 (บุคคลที่กล่าวถึง)", th: "เขา (ผู้ชาย) — เธอ (ผู้หญิง)", en: "He / She", he: "הוּא — הִיא", read: "ฮู (ชาย) — ฮี (หญิง)", note: "ระวังสับสน! ฮู = ผู้ชาย, ฮี = ผู้หญิง" },
+          { tag: "ชี้เฉพาะสิ่งของ", th: "อันนี้ / สิ่งนี้", en: "This", he: "זֶה", read: "เซ", note: "เช่น מָה זֶה? (มา เซ?) = นี่คืออะไร?" }
+        ]
+      },
+      {
+        type: "prep",
+        badge: "5. คำบุพบท (Prepositions • מִלּוֹת יַחַס)",
+        title: "คำบุพบท: คำบอกตำแหน่ง ทิศทาง (ใน ที่ ไปยัง จาก บน ใต้)",
+        rule: "จุดเด่นของฮิบรูคือ **คำบุพบทสั้นๆ 3 ตัวจะเขียนติดเป็นตัวอักษรตัวแรกของคำนามเลย** ได้แก่ **בְּ- (เบะ = ใน/ที่)**, **לְ- (เละ = ไปยัง/ให้)** และ **מִ- (มิ = จาก)**",
+        examples: [
+          { tag: "ติดหน้าคำ: ใน / ที่", th: "ในโรงงาน / ที่ทำงาน", en: "In / At", he: "בַּמִּפְעָל / בָּעֲבוֹדָה", read: "บัม-มิฟ-อัล / บา-อา-โว-ดา", note: "มาจาก בְּ + מִפְעָל (โรงงาน)" },
+          { tag: "ติดหน้าคำ: ไปยัง / ให้", th: "ไปหาหมอ / ให้หัวหน้า", en: "To / For", he: "לָרוֹפֵא / לַמְּנַהֵל", read: "ลา-โร-เฟ / ลัม-เม-นา-เฮล", note: "มาจาก לְ + רוֹפֵא (หมอ)" },
+          { tag: "ติดหน้าคำ: จาก", th: "มาจากประเทศไทย", en: "From Thailand", he: "מִתַּאיְלַנְד", read: "มิ-ไทย-ลันด์", note: "มาจาก מִ + תַּאיְלַנְד (ประเทศไทย)" },
+          { tag: "คำแยก: บน / ใต้ / ข้างใน", th: "บนโต๊ะ — ใต้เครื่องจักร", en: "On / Under", he: "עַל הַשֻּׁלְחָן — מִתַּחַת לַמְּכוֹנָה", read: "อัล ฮา-ชุล-คาน — มิ-ทา-คัต ลัม-เม-โค-นา", note: "עַל (อัล) = บน, מִתַּחַת (มิ-ทา-คัต) = ใต้" }
+        ]
+      },
+      {
+        type: "conj",
+        badge: "6. คำสันธาน (Conjunctions • מִלּוֹת חִבּוּר)",
+        title: "คำสันธาน: คำเชื่อมประโยค (และ แต่ เพราะว่า ถ้า หรือ)",
+        rule: "คำว่า **'และ'** ในภาษาฮิบรูคือตัวอักษร **וְ- (เวะ-)** ที่นำไปแปะติดหน้าคำศัพท์ตัวที่สองทันที ไม่ต้องเว้นวรรค ส่วนคำเชื่อมอื่นๆ เช่น 'แต่', 'เพราะว่า' จะเขียนแยกคำตามปกติ",
+        examples: [
+          { tag: "เชื่อมติดหน้าคำ: และ", th: "ค้อนและไขควง", en: "Hammer and screwdriver", he: "פַּטִּישׁ וּמַבְרֵג", read: "ปา-ติช อู-มัฟ-เรก", note: "ตัว ו (วาว) หน้าคำหลังแปลว่า 'และ'" },
+          { tag: "ขัดแย้ง: แต่", th: "เข้าใจ แต่ทำไม่ได้", en: "Understand, but cannot do", he: "מֵבִין אֲבָל לֹא יָכוֹל", read: "เม-วีน อา-วัล ลอ ยา-คอล", note: "אֲבָל (อา-วัล) = แต่" },
+          { tag: "เหตุผล: เพราะว่า", th: "สาย เพราะรถติด", en: "Late because of traffic", he: "מְאַחֵר כִּי יֵשׁ פְּקָקִים", read: "เม-อา-แคร์ คี เยช ปคา-คีม", note: "כִּי (คี) = เพราะว่า" },
+          { tag: "เงื่อนไข & ทางเลือก", th: "ถ้า (If) — หรือ (Or)", en: "If / Or", he: "אִם — אוֹ", read: "อิม — โอ", note: "เช่น הַיּוֹם אוֹ מָחָר (ฮา-ยอม โอ มา-คาร์) = วันนี้หรือพรุ่งนี้" }
+        ]
+      }
+    ];
+
     const BASIC_STAGES = [
       {
         id: 1, title: "ด่าน 1: ตัวเลข & จำนวน", icon: "🔢", desc: "นับเลข 1-10, หลักสิบ, ร้อย, พัน",
@@ -465,15 +571,68 @@
       document.getElementById("vocabSection").classList.toggle("hidden", tab !== "vocab");
       document.getElementById("liveSection").classList.toggle("hidden", tab !== "live");
       document.getElementById("learnSection").classList.toggle("hidden", tab !== "learn");
+      document.getElementById("posSection").classList.toggle("hidden", tab !== "pos");
       document.getElementById("aiSection").classList.toggle("hidden", tab !== "ai");
 
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
         const isCurrent = btn.getAttribute("data-tab") === tab;
         btn.className = isCurrent
-          ? "nav-tab-btn flex-1 py-2 text-[11px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer"
-          : "nav-tab-btn flex-1 py-2 text-[11px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer";
+          ? "nav-tab-btn flex-1 py-2 text-[10px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer"
+          : "nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer";
       });
       if (tab === "learn") renderLearnStages();
+      if (tab === "pos") renderPartsOfSpeech("all");
+    }
+
+    // ================= เรนเดอร์ชนิดของคำโดยละเอียด =================
+    function renderPartsOfSpeech(filterType = "all") {
+      const container = document.getElementById("posDetailContainer");
+      if (!container) return;
+
+      document.querySelectorAll(".pos-cat-btn").forEach(btn => {
+        const active = btn.getAttribute("data-pos") === filterType;
+        btn.className = active
+          ? "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white shadow-sm cursor-pointer"
+          : "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer";
+      });
+
+      const list = filterType === "all"
+        ? PARTS_OF_SPEECH_DATA
+        : PARTS_OF_SPEECH_DATA.filter(item => item.type === filterType);
+
+      container.innerHTML = list.map(section => `
+        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 space-y-2.5">
+          <div>
+            <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${section.badge}</span>
+            <h3 class="text-sm font-extrabold text-slate-900 mt-1">${section.title}</h3>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed bg-white p-2.5 rounded-xl border border-slate-200/80">${section.rule.replace(/\*\*(.*?)\*\*/g, '<b class="text-indigo-900">$1</b>')}</p>
+          </div>
+          <div class="space-y-2">
+            ${section.examples.map(ex => `
+              <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5 shadow-sm">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">${ex.tag}</span>
+                    <p class="text-xs font-bold text-slate-900 mt-1">${ex.th} <span class="text-slate-400 font-normal">(${ex.en})</span></p>
+                  </div>
+                  <button type="button" data-he="${ex.he}" class="pos-speak-btn shrink-0 bg-indigo-100 active:bg-indigo-200 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+                    🔊 ฟัง
+                  </button>
+                </div>
+                <div class="bg-slate-50 rounded-lg p-2 border border-slate-100 text-right">
+                  <p dir="rtl" class="text-base font-extrabold text-blue-950">${ex.he}</p>
+                  <p class="text-[11px] font-bold text-amber-700">🗣️ อ่านว่า: ${ex.read}</p>
+                </div>
+                <p class="text-[11px] text-slate-500">💡 ${ex.note}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".pos-speak-btn").forEach(btn => {
+        btn.addEventListener("click", () => speakHebrewSafe(btn.getAttribute("data-he")));
+      });
     }
 
     async function loadVocabFromSheet(forceRefresh = false) {
@@ -608,7 +767,7 @@
       const origHtml = btn.innerHTML;
       let finalTranscript = "";
 
-      btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง...</span>`;
+      btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง... พูดได้เลยครับ</span>`;
       inputBox.value = "";
       inputBox.placeholder = "กำลังรับเสียงพูด...";
 
@@ -632,8 +791,8 @@
       recognition.onend = () => {
         btn.innerHTML = origHtml;
         inputBox.placeholder = isTh
-          ? "กดปุ่มไมค์ด้านบนเพื่อพูด หรือพิมพ์ข้อความภาษาไทยที่นี่..."
-          : "กดปุ่มไมค์สีเขียวแล้วยื่นให้คนอิสราเอลพูด...";
+          ? "กดปุ่มไมค์สีน้ำเงินด้านบนเพื่อพูด หรือพิมพ์ภาษาไทยที่นี่..."
+          : "กดปุ่มไมค์สีเขียวด้านบน แล้วให้คนอิสราเอลพูด...";
 
         if (inputBox.value.trim()) {
           if (isTh) translateThaiToHebrewLive();
@@ -782,7 +941,9 @@
             <p class="text-sm font-bold text-amber-700">🗣️ อ่านว่า: ${item.read}</p>
             <button type="button" id="btnShadowListen" class="mt-1 inline-flex items-center gap-1 bg-blue-200 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full cursor-pointer">🔊 ฟังเสียงต้นฉบับ</button>
           </div>
-          <button type="button" id="shadowMicBtn" class="w-full bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-sm shadow cursor-pointer">🎤 กดไมค์แล้วพูดตาม (Shadowing)</button>
+          <button type="button" id="shadowMicBtn" class="w-full bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl text-sm shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-lg">🎤</span><span>กดไมค์แล้วพูดตาม (Shadowing)</span>
+          </button>
           <div id="shadowFeedback" class="hidden text-center text-xs p-2.5 rounded-xl font-bold"></div>
           <div class="flex gap-2">
             <button type="button" id="btnShadowPass" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-xs cursor-pointer">✅ พูดได้คล่องแล้ว (+1)</button>
@@ -814,7 +975,7 @@
               fb.textContent = `⚠️ ระบบได้ยินว่า "${spoken}" ลองกดฟังเสียงแล้วพูดใหม่ครับ`;
             }
           };
-          rec.onend = () => { micBtn.textContent = "🎤 กดไมค์แล้วพูดตาม (Shadowing)"; };
+          rec.onend = () => { micBtn.innerHTML = `<span class="text-lg">🎤</span><span>กดไมค์แล้วพูดตาม (Shadowing)</span>`; };
           rec.start();
         });
         speakHebrewSafe(item.he);
@@ -965,6 +1126,10 @@
         });
       });
 
+      document.querySelectorAll(".pos-cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => renderPartsOfSpeech(btn.getAttribute("data-pos")));
+      });
+
       document.getElementById("searchInput").addEventListener("input", (e) => {
         searchQuery = (e.target.value || "").trim().toLowerCase();
         renderVocab();
@@ -999,6 +1164,7 @@
         document.getElementById("modeShadowBtn").className = "py-2 rounded-lg text-slate-600 cursor-pointer";
         activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
       });
+      document.getElementById("modePosBtn").addEventListener("click", () => switchTab("pos"));
 
       document.querySelectorAll(".ai-sc-btn").forEach(btn => {
         btn.addEventListener("click", () => startAiScenario(btn.getAttribute("data-ai")));
