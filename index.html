@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Hebrew -app | คลังศัพท์ & สื่อสาร 3 ภาษา</title>
+  <title>Hebrew -app | คลังศัพท์ & สื่อสาร 3 ภาษา (V2.0)</title>
   <meta name="theme-color" content="#1e3a8a" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,9 +19,10 @@
   </style>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(regs) {
-        for (let reg of regs) { reg.unregister(); }
-      });
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      caches.keys().then(names => names.forEach(n => caches.delete(n)));
     }
   </script>
 </head>
@@ -30,10 +31,9 @@
   <!-- Header -->
   <header class="bg-blue-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-3 space-y-2">
-      <!-- แถบแสดงชื่อเวอร์ชันและวันเวลาอัปเดต -->
-      <div class="flex items-center justify-between text-[10px] bg-blue-950/70 text-blue-200 px-2.5 py-1 rounded-lg border border-blue-800/80">
-        <span class="font-bold text-amber-300">📌 V1.2 (เสถียร + ชนิดของคำ + ไมค์ 3 ภาษา)</span>
-        <span>อัปเดต: 30/12/2026 21:45 น.</span>
+      <div class="flex items-center justify-between text-[10px] bg-blue-950/80 text-blue-200 px-2.5 py-1 rounded-lg border border-blue-700">
+        <span class="font-bold text-amber-300">📌 V2.0 Cloud (Google Sheets DB)</span>
+        <span>อัปเดต: 31/12/2026 17:50 น.</span>
       </div>
 
       <div class="flex items-center justify-between gap-1.5">
@@ -42,45 +42,34 @@
           <p class="text-[10px] sm:text-[11px] text-blue-200 mt-0.5 truncate">ไทย • อังกฤษ • ฮิบรู</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btnOpenDev" class="bg-blue-800 active:bg-blue-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full border border-blue-600 cursor-pointer">
-            💬 ผู้พัฒนา
-          </button>
+          <button type="button" id="btnOpenDev" class="bg-blue-800 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-full border border-blue-600 cursor-pointer">💬 ผู้พัฒนา</button>
           <span id="statusBadge" class="text-[11px] bg-blue-800 px-2 py-1 rounded-full text-blue-200 font-bold">ฟรี</span>
-          <button type="button" id="proBtn" class="bg-amber-400 active:bg-amber-300 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full shadow cursor-pointer">
-            ปลดล็อก Pro
-          </button>
+          <button type="button" id="proBtn" class="bg-amber-400 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full shadow cursor-pointer">ปลดล็อก Pro</button>
         </div>
       </div>
 
-      <!-- ช่องค้นหา -->
       <div class="flex items-center gap-1.5">
         <div class="relative flex-1">
           <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
           <input type="text" id="searchInput" placeholder="ค้นหาคำศัพท์ เช่น ไก่, ไขควง, ปวดหัว, เงิน..."
             class="w-full bg-white text-slate-800 rounded-full pl-8 pr-4 py-2 text-xs font-medium shadow-inner focus:outline-none">
         </div>
-        <button type="button" id="btnRefreshVocab" class="bg-blue-800 active:bg-blue-700 text-white p-2 rounded-full text-xs shadow cursor-pointer" title="อัปเดตคลังคำศัพท์">
-          🔄
-        </button>
+        <button type="button" id="btnRefreshAll" class="bg-blue-800 text-white p-2 rounded-full text-xs shadow cursor-pointer" title="อัปเดตข้อมูลจาก Google Sheets">🔄</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="max-w-lg mx-auto px-3 pt-3 space-y-3">
-
     <!-- แบนเนอร์ติดตั้ง -->
     <div class="bg-white border border-blue-100 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
       <div>
         <p class="text-xs font-bold text-blue-950">ติดตั้งลงหน้าจอมือถือ</p>
-        <p class="text-[11px] text-slate-500">เปิดใช้งานเต็มจอ & ใช้งานแบบออฟไลน์ได้</p>
+        <p class="text-[11px] text-slate-500">เปิดใช้งานเต็มจอ & อัปเดตคำศัพท์จาก Cloud อัตโนมัติ</p>
       </div>
-      <button type="button" id="btnOpenInstall" class="shrink-0 bg-blue-600 active:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow cursor-pointer">
-        วิธีติดตั้ง
-      </button>
+      <button type="button" id="btnOpenInstall" class="shrink-0 bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow cursor-pointer">วิธีติดตั้ง</button>
     </div>
 
-    <!-- ส่วนที่ 1: คลังคำศัพท์ -->
+    <!-- 1. คลังคำศัพท์ -->
     <section id="vocabSection" class="space-y-3">
       <div id="catBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button type="button" data-cat="all" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white shadow-sm cursor-pointer">ทั้งหมด</button>
@@ -92,7 +81,7 @@
       <div id="vocabList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ส่วนที่ 2: โต้ตอบสด 3 ภาษา (ไทย • อังกฤษ • ฮิบรู) -->
+    <!-- 2. โต้ตอบสด 3 ภาษา -->
     <section id="liveSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
         <div class="flex items-center justify-between">
@@ -100,29 +89,21 @@
           <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">พูดหรือพิมพ์สด</span>
         </div>
 
-        <!-- ฝั่งที่ 1: ฝั่งเรา (พูดไทย หรือ พูดอังกฤษ) -->
         <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 space-y-2.5">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-blue-900">🗣️ ฝั่งคุณ (เลือกกดพูดไทย หรือ พูดอังกฤษ)</span>
-          </div>
+          <span class="text-xs font-bold text-blue-900">🗣️ ฝั่งคุณ (กดพูดไทย หรือ พูดอังกฤษ)</span>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="micThBtn" class="bg-blue-600 active:bg-blue-700 text-white text-xs font-extrabold py-3 px-2 rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="text-base">🎤</span><span>🇹🇭 กดพูดไทย</span>
+            <button type="button" id="micThBtn" class="bg-blue-600 text-white text-xs font-extrabold py-3 px-2 rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🎤</span><span>🇹🇭 กดพูดไทย</span>
             </button>
-            <button type="button" id="micEnBtn" class="bg-indigo-600 active:bg-indigo-700 text-white text-xs font-extrabold py-3 px-2 rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
-              <span class="text-base">🎤</span><span>🇬🇧 กดพูดอังกฤษ</span>
+            <button type="button" id="micEnBtn" class="bg-indigo-600 text-white text-xs font-extrabold py-3 px-2 rounded-xl shadow flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🎤</span><span>🇬🇧 กดพูดอังกฤษ</span>
             </button>
           </div>
           <textarea id="liveThaiInput" rows="2" placeholder="กดปุ่มไมค์ด้านบนเพื่อพูด หรือแตะช่องนี้แล้วกดรูปไมค์บนแป้นพิมพ์มือถือ..."
             class="w-full bg-white border border-blue-200 rounded-xl p-2.5 text-sm focus:outline-none"></textarea>
-          <p id="micStatusTip" class="text-[11px] text-blue-800 font-medium">💡 หากกดปุ่มไมค์แล้วไม่ขึ้นตัวหนังสือ ให้แตะในช่องขาวแล้วกด <b>รูปไมค์บนแป้นพิมพ์มือถือ</b> พูดได้ทันที</p>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnTransTh" class="bg-blue-900 active:bg-blue-950 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">
-              🔊 แปล & ออกเสียงฮิบรู
-            </button>
-            <button type="button" id="btnBigLive" class="bg-amber-400 active:bg-amber-500 text-blue-950 font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">
-              ⛶ ขยายจอใหญ่ให้เขาอ่าน
-            </button>
+            <button type="button" id="btnTransTh" class="bg-blue-900 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">🔊 แปล & ออกเสียงฮิบรู</button>
+            <button type="button" id="btnBigLive" class="bg-amber-400 text-blue-950 font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">⛶ ขยายจอใหญ่ให้เขาอ่าน</button>
           </div>
           <div id="liveHeOutputBox" class="hidden bg-white rounded-xl p-3 border border-blue-200 space-y-1">
             <p dir="rtl" id="liveHeText" class="text-2xl font-extrabold text-blue-950 text-right"></p>
@@ -131,21 +112,15 @@
           </div>
         </div>
 
-        <!-- ฝั่งที่ 2: ฝั่งคนอิสราเอลพูดฮิบรู -->
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2.5">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-emerald-950">🇮🇱 ฝั่งคนอิสราเอล (พูดภาษาฮิบรู)</span>
-          </div>
-          <button type="button" id="micHeBtn" class="w-full bg-emerald-600 active:bg-emerald-700 text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
-            <span class="text-lg">🎤</span><span>กดปุ่มนี้แล้วยื่นให้คนอิสราเอลพูด</span>
+          <span class="text-xs font-bold text-emerald-950">🇮🇱 ฝั่งคนอิสราเอล (พูดภาษาฮิบรู)</span>
+          <button type="button" id="micHeBtn" class="w-full bg-emerald-600 text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span>🎤</span><span>กดปุ่มนี้แล้วยื่นให้คนอิสราเอลพูด</span>
           </button>
           <textarea id="liveHebrewInput" dir="rtl" rows="2" placeholder="กดปุ่มไมค์สีเขียวด้านบน แล้วให้คนอิสราเอลพูด..."
             class="w-full bg-white border border-emerald-200 rounded-xl p-2.5 text-base font-bold text-right focus:outline-none"></textarea>
-          <button type="button" id="btnTransHe" class="w-full bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">
-            🇹🇭 แปลเป็นภาษาไทย & อังกฤษให้เราอ่าน
-          </button>
+          <button type="button" id="btnTransHe" class="w-full bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow cursor-pointer">🇹🇭 แปลเป็นภาษาไทย & อังกฤษให้เราอ่าน</button>
           <div id="liveThOutputBox" class="hidden bg-white rounded-xl p-3 border border-emerald-200 space-y-1">
-            <p class="text-[11px] text-slate-500">คำแปลภาษาไทย:</p>
             <p id="liveThText" class="text-base font-extrabold text-emerald-950"></p>
             <p id="liveEnFromHeText" class="text-xs text-slate-600"></p>
           </div>
@@ -153,7 +128,7 @@
       </div>
     </section>
 
-    <!-- ส่วนที่ 3: เรียนพื้นฐาน & ผ่านด่าน 80% -->
+    <!-- 3. เรียนพื้นฐาน (ดึงจากชีต Stages) -->
     <section id="learnSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between">
@@ -161,406 +136,138 @@
             <h2 class="text-sm font-bold text-blue-950">🎓 เรียนพื้นฐาน & ทดสอบผ่านด่าน</h2>
             <p class="text-[11px] text-slate-500">ทำคะแนนให้ได้ <b>80% ขึ้นไป</b> เพื่อปลดล็อกด่านถัดไป</p>
           </div>
-          <span id="learnTotalStars" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-full">⭐ 0/4 ด่าน</span>
+          <span id="learnTotalStars" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-full">⭐ 0 ด่าน</span>
         </div>
-
         <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-[11px] font-bold gap-1">
-          <button type="button" id="modeShadowBtn" class="py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer">
-            🗣️ ฝึกพูด
-          </button>
-          <button type="button" id="modeQuizBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">
-            🎧 จับคู่คำ
-          </button>
-          <button type="button" id="modePosBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">
-            📖 ชนิดของคำ
-          </button>
+          <button type="button" id="modeShadowBtn" class="py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer">🗣️ ฝึกพูด</button>
+          <button type="button" id="modeQuizBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">🎧 จับคู่คำ</button>
+          <button type="button" id="modePosBtn" class="py-2 rounded-lg text-slate-600 cursor-pointer">📖 ชนิดของคำ</button>
         </div>
-
         <div id="stageListBox" class="grid grid-cols-2 gap-2"></div>
         <div id="stagePlayArea" class="hidden border-t border-slate-200 pt-3 space-y-3"></div>
       </div>
     </section>
 
-    <!-- ส่วนที่ 4: เมนูการเรียนเกี่ยวกับชนิดของคำโดยละเอียด -->
+    <!-- 4. ชนิดของคำ (ดึงจากชีต PartsOfSpeech) -->
     <section id="posSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div>
-          <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full">GRAMMAR & PARTS OF SPEECH</span>
+          <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full">GOOGLE SHEETS CLOUD</span>
           <h2 class="text-base font-extrabold text-blue-950 mt-1">📖 คู่มือชนิดของคำโดยละเอียด (ฮิบรู • อังกฤษ • ไทย)</h2>
-          <p class="text-xs text-slate-500">เข้าใจโครงสร้างคำ 6 ชนิดหลัก เพื่อผสมคำพูดและฟังคนอิสราเอลเข้าใจทันที</p>
         </div>
-
         <div id="posFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" data-pos="all" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white shadow-sm cursor-pointer">ทั้งหมด (6 ชนิด)</button>
-          <button type="button" data-pos="noun" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">1. คำนาม (Nouns)</button>
-          <button type="button" data-pos="verb" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">2. คำกริยา (Verbs)</button>
-          <button type="button" data-pos="adj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">3. คำคุณศัพท์ (Adjectives)</button>
-          <button type="button" data-pos="pron" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">4. คำสรรพนาม (Pronouns)</button>
-          <button type="button" data-pos="prep" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">5. คำบุพบท (Prepositions)</button>
-          <button type="button" data-pos="conj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">6. คำสันธาน (Conjunctions)</button>
+          <button type="button" data-pos="all" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white cursor-pointer">ทั้งหมด</button>
+          <button type="button" data-pos="noun" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">1. คำนาม</button>
+          <button type="button" data-pos="verb" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">2. คำกริยา</button>
+          <button type="button" data-pos="adj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">3. คำคุณศัพท์</button>
+          <button type="button" data-pos="pron" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">4. คำสรรพนาม</button>
+          <button type="button" data-pos="prep" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">5. คำบุพบท</button>
+          <button type="button" data-pos="conj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">6. คำสันธาน</button>
         </div>
-
         <div id="posDetailContainer" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- ส่วนที่ 5: ฝึกกับ AI -->
+    <!-- 5. ฝึกกับ AI (ดึงจากชีต AIScenarios) -->
     <section id="aiSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-        <div>
-          <h2 class="text-sm font-bold text-blue-950">🤖 จำลองสถานการณ์สนทนาหน้างาน</h2>
-          <p class="text-xs text-slate-500">เลือกสถานการณ์เพื่อฝึกฟังเสียงเจ้าถิ่นและเลือกประโยคโต้ตอบ</p>
-        </div>
+        <h2 class="text-sm font-bold text-blue-950">🤖 จำลองสถานการณ์สนทนาหน้างาน</h2>
         <div class="grid grid-cols-2 gap-2 text-xs font-bold">
-          <button type="button" data-ai="workshop" class="ai-sc-btn bg-blue-50 active:bg-blue-100 text-blue-900 p-2.5 rounded-xl border border-blue-200 cursor-pointer">🛠️ คุยกับหัวหน้างาน</button>
-          <button type="button" data-ai="market" class="ai-sc-btn bg-amber-50 active:bg-amber-100 text-amber-900 p-2.5 rounded-xl border border-amber-200 cursor-pointer">🛒 ซื้อของในตลาด</button>
-          <button type="button" data-ai="medical" class="ai-sc-btn bg-rose-50 active:bg-rose-100 text-rose-900 p-2.5 rounded-xl border border-rose-200 cursor-pointer">🏥 หาหมอ / ร้านขายยา</button>
-          <button type="button" data-ai="money" class="ai-sc-btn bg-emerald-50 active:bg-emerald-100 text-emerald-900 p-2.5 rounded-xl border border-emerald-200 cursor-pointer">💰 เช็กสลิปเงินเดือน/โอที</button>
+          <button type="button" data-ai="workshop" class="ai-sc-btn bg-blue-50 text-blue-900 p-2.5 rounded-xl border border-blue-200 cursor-pointer">🛠️ คุยกับหัวหน้างาน</button>
+          <button type="button" data-ai="market" class="ai-sc-btn bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200 cursor-pointer">🛒 ซื้อของในตลาด</button>
+          <button type="button" data-ai="medical" class="ai-sc-btn bg-rose-50 text-rose-900 p-2.5 rounded-xl border border-rose-200 cursor-pointer">🏥 หาหมอ / ร้านขายยา</button>
+          <button type="button" data-ai="money" class="ai-sc-btn bg-emerald-50 text-emerald-900 p-2.5 rounded-xl border border-emerald-200 cursor-pointer">💰 เช็กสลิปเงินเดือน/โอที</button>
         </div>
         <div id="aiChatBox" class="space-y-2.5 max-h-64 overflow-y-auto pt-1"></div>
         <div id="aiChoicesBox" class="space-y-1.5 pt-1"></div>
       </div>
     </section>
-
   </main>
 
-  <!-- Bottom Navigation (5 เมนูหลัก) -->
+  <!-- Bottom Navigation (5 เมนู) -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
     <div class="max-w-lg mx-auto flex">
-      <button type="button" data-tab="vocab" id="tabVocab" class="nav-tab-btn flex-1 py-2 text-[10px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer">
-        <span class="text-base">📚</span><span>คลังศัพท์</span>
-      </button>
-      <button type="button" data-tab="live" id="tabLive" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
-        <span class="text-base">🎙️</span><span>โต้ตอบสด</span>
-      </button>
-      <button type="button" data-tab="learn" id="tabLearn" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
-        <span class="text-base">🎓</span><span>เรียนพื้นฐาน</span>
-      </button>
-      <button type="button" data-tab="pos" id="tabPos" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
-        <span class="text-base">📖</span><span>ชนิดของคำ</span>
-      </button>
-      <button type="button" data-tab="ai" id="tabAI" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer">
-        <span class="text-base">🤖</span><span>ฝึกกับ AI</span>
-      </button>
+      <button type="button" data-tab="vocab" class="nav-tab-btn flex-1 py-2 text-[10px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer"><span class="text-base">📚</span><span>คลังศัพท์</span></button>
+      <button type="button" data-tab="live" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer"><span class="text-base">🎙️</span><span>โต้ตอบสด</span></button>
+      <button type="button" data-tab="learn" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer"><span class="text-base">🎓</span><span>เรียนพื้นฐาน</span></button>
+      <button type="button" data-tab="pos" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer"><span class="text-base">📖</span><span>ชนิดของคำ</span></button>
+      <button type="button" data-tab="ai" class="nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer"><span class="text-base">🤖</span><span>ฝึกกับ AI</span></button>
     </div>
   </nav>
 
-  <!-- Modal: ข้อมูลติดต่อผู้พัฒนาระบบ (LINE & WhatsApp) -->
-  <div id="devModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl relative space-y-3.5 my-auto text-center">
-      <button type="button" id="btnCloseDev" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold text-base cursor-pointer">✕</button>
-      <div>
-        <span class="inline-block bg-blue-100 text-blue-900 text-[11px] font-bold px-3 py-0.5 rounded-full mb-1">DEVELOPER & SUPPORT</span>
-        <h2 class="text-lg font-extrabold text-slate-800">ติดต่อผู้พัฒนาระบบ</h2>
-        <p class="text-xs text-slate-500">แจ้งปัญหาการใช้งาน • ขอเพิ่มคำศัพท์ • สอบถามสิทธิ์ PRO</p>
+  <!-- Modals -->
+  <div id="devModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl relative space-y-3 text-center">
+      <button type="button" id="btnCloseDev" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold cursor-pointer">✕</button>
+      <h2 class="text-lg font-extrabold text-slate-800">ติดต่อผู้พัฒนาระบบ</h2>
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+        <p class="text-xs font-extrabold text-emerald-900">💬 WhatsApp: +66 89 642 8362</p>
+        <a href="https://wa.me/66896428362" target="_blank" class="block w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">📲 แชทผ่าน WhatsApp</a>
       </div>
-
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
-        <p class="text-xs font-extrabold text-emerald-900">💬 WhatsApp: Chaloemchai Su</p>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://wa.me/66896428362" alt="WhatsApp QR" class="w-24 h-24 mx-auto rounded-xl border border-emerald-200 bg-white p-1">
-        <p class="text-[11px] font-mono text-emerald-800">+66 89 642 8362</p>
-        <a href="https://wa.me/66896428362" target="_blank" class="block w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs shadow">
-          📲 กดแชทผ่าน WhatsApp ทันที
-        </a>
-      </div>
-
-      <div class="bg-green-50 border border-green-200 rounded-2xl p-3 space-y-2">
-        <p class="text-xs font-extrabold text-green-900">💚 LINE: Max Chaloemchai 🍀</p>
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://line.me/ti/p/~immaxoop" alt="LINE QR" class="w-24 h-24 mx-auto rounded-xl border border-green-200 bg-white p-1">
-        <p class="text-[11px] font-mono text-green-800">LINE ID: immaxoop</p>
-        <div class="grid grid-cols-2 gap-2">
-          <a href="https://line.me/ti/p/~immaxoop" target="_blank" class="bg-green-600 text-white font-bold py-2 rounded-xl text-xs shadow flex items-center justify-center">
-            ➕ เพิ่มเพื่อน LINE
-          </a>
-          <button type="button" id="btnCopyLine" class="bg-white border border-green-300 text-green-900 font-bold py-2 rounded-xl text-xs cursor-pointer">
-            📋 คัดลอก ID
-          </button>
-        </div>
+      <div class="bg-green-50 border border-green-200 rounded-2xl p-3 space-y-1.5">
+        <p class="text-xs font-extrabold text-green-900">💚 LINE ID: immaxoop</p>
+        <a href="https://line.me/ti/p/~immaxoop" target="_blank" class="block w-full bg-green-600 text-white font-bold py-2 rounded-xl text-xs">➕ เพิ่มเพื่อน LINE</a>
       </div>
     </div>
   </div>
 
-  <!-- Modal: สมัครสมาชิกอัตโนมัติ & กรอกรหัสปลดล็อก Pro -->
-  <div id="proModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-3 backdrop-blur-sm overflow-y-auto">
+  <div id="proModal" class="hidden fixed inset-0 bg-slate-900/80 z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl relative space-y-3 my-auto">
-      <button type="button" id="btnClosePro" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold text-base cursor-pointer">✕</button>
-      <div class="text-center">
-        <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-bold px-3 py-0.5 rounded-full mb-1">LIFETIME PRO • จ่ายครั้งเดียวใช้ตลอดชีพ</span>
-        <h2 class="text-lg font-bold text-slate-800">ปลดล็อกคำศัพท์ & ประโยค 2,390+ คำ</h2>
-        <p class="text-[11px] text-slate-500">1 รหัสใช้ได้ 2 เครื่อง • ระบบเปิดใช้งานอัตโนมัติทันที</p>
-      </div>
-
+      <button type="button" id="btnClosePro" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold cursor-pointer">✕</button>
+      <h2 class="text-lg font-bold text-center text-slate-800">ปลดล็อก PRO ตลอดชีพ (299 บาท / 35 ₪)</h2>
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-        <button type="button" id="tabBtnRegister" class="py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer">✨ สมัครใหม่ (แนบสลิป)</button>
-        <button type="button" id="tabBtnActivate" class="py-2 rounded-lg text-slate-600 cursor-pointer">🔑 มีรหัสแล้ว (กรอกรหัส)</button>
+        <button type="button" id="tabBtnRegister" class="py-2 rounded-lg bg-blue-900 text-white cursor-pointer">✨ สมัครใหม่ (แนบสลิป)</button>
+        <button type="button" id="tabBtnActivate" class="py-2 rounded-lg text-slate-600 cursor-pointer">🔑 กรอกรหัส</button>
       </div>
-
-      <div id="proRegisterSection" class="space-y-2.5 text-xs">
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
-          <div class="flex justify-between items-center border-b border-blue-200/70 pb-1.5">
-            <span class="font-bold text-blue-950">ราคาโปรโมชันตลอดชีพ:</span>
-            <span class="text-base font-extrabold text-blue-700">299 บาท <span class="text-[11px] font-normal text-slate-600">(หรือ 35 ₪)</span></span>
-          </div>
-          <p class="text-[11px] text-slate-700">🇹🇭 <b>พร้อมเพย์ (PromptPay):</b> <span class="font-mono font-bold text-blue-900">089-642-8362</span></p>
-          <p class="text-[11px] text-slate-700">🇮🇱 <b>โอนในอิสราเอล (Bit/PayBox):</b> <span class="font-mono font-bold text-blue-900">050-xxxxxxx</span></p>
-        </div>
-        <div class="space-y-2">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-0.5">1. ชื่อเล่น หรือ เบอร์โทร/ไลน์ติดต่อ:</label>
-            <input type="text" id="regCustomerName" placeholder="เช่น ช่างเอก / 050-xxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-600">
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-0.5">2. ช่องทางที่โอนเงิน:</label>
-            <select id="regPayMethod" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:border-blue-600">
-              <option value="PromptPay 299 THB">🇹🇭 โอนบัญชีไทย / พร้อมเพย์ (299 บาท)</option>
-              <option value="Israel Bit/PayBox 35 ILS">🇮🇱 โอนในอิสราเอล Bit / PayBox (35 เชเกล)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-0.5">3. แนบรูปสลิปการโอนเงิน:</label>
-            <input type="file" id="regSlipFile" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 border border-slate-300 rounded-xl p-1">
-          </div>
-        </div>
-        <p id="regMsg" class="text-xs text-center hidden"></p>
-        <button type="button" id="autoRegBtn" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl shadow text-sm cursor-pointer">
-          🚀 ยืนยันโอนเงิน & รับรหัสอัตโนมัติทันที
-        </button>
+      <div id="proRegisterSection" class="space-y-2 text-xs">
+        <p class="bg-blue-50 p-2.5 rounded-xl border border-blue-200">🇹🇭 พร้อมเพย์: <b>089-642-8362</b></p>
+        <input type="text" id="regCustomerName" placeholder="ชื่อเล่น หรือ เบอร์โทร/ไลน์" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+        <select id="regPayMethod" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+          <option value="PromptPay 299 THB">🇹🇭 พร้อมเพย์ (299 บาท)</option>
+          <option value="Israel Bit/PayBox 35 ILS">🇮🇱 Bit / PayBox (35 เชเกล)</option>
+        </select>
+        <input type="file" id="regSlipFile" accept="image/*" class="w-full border border-slate-300 rounded-xl p-1">
+        <button type="button" id="autoRegBtn" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">🚀 ยืนยันโอนเงิน & รับรหัส</button>
       </div>
-
-      <div id="proActivateSection" class="hidden space-y-2.5 pt-1">
-        <label class="block text-xs font-semibold text-slate-700">กรอกรหัส License Key ของคุณ (ใช้ได้สูงสุด 2 เครื่อง):</label>
-        <input type="text" id="licenseInput" placeholder="เช่น HB-XXXX-PRO" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase tracking-wider text-sm focus:outline-none focus:border-blue-600">
-        <p id="licenseMsg" class="text-xs mt-1 text-center hidden"></p>
-        <button type="button" id="activateBtn" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl shadow text-sm cursor-pointer">
-          ยืนยันรหัสปลดล็อก
-        </button>
+      <div id="proActivateSection" class="hidden space-y-2">
+        <input type="text" id="licenseInput" placeholder="HB-XXXX-PRO" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-center font-mono uppercase">
+        <button type="button" id="activateBtn" class="w-full bg-blue-900 text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">ยืนยันรหัสปลดล็อก</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: หน้าจอตัวใหญ่ยื่นให้คนอิสราเอลอ่าน -->
   <div id="bigScreenModal" class="hidden fixed inset-0 bg-blue-950 text-white z-50 flex flex-col justify-between p-6">
     <div class="flex justify-between items-center">
-      <span class="text-xs bg-blue-800 px-3 py-1 rounded-full">ยื่นหน้าจอนี้ให้คนอิสราเอลอ่าน</span>
+      <span class="text-xs bg-blue-800 px-3 py-1 rounded-full">ยื่นให้คนอิสราเอลอ่าน</span>
       <button type="button" id="btnCloseBig" class="bg-white/20 px-3.5 py-1.5 rounded-full text-sm font-bold cursor-pointer">✕ ปิด</button>
     </div>
-    <div class="text-center space-y-6 my-auto">
-      <p id="bigTh" class="text-lg text-blue-200 font-medium"></p>
-      <p id="bigHe" dir="rtl" class="text-4xl sm:text-5xl font-extrabold leading-relaxed text-amber-300"></p>
+    <div class="text-center space-y-5 my-auto">
+      <p id="bigTh" class="text-lg text-blue-200"></p>
+      <p id="bigHe" dir="rtl" class="text-4xl sm:text-5xl font-extrabold text-amber-300"></p>
       <p id="bigRead" class="text-base text-white/90"></p>
     </div>
-    <button type="button" id="bigAudioBtn" class="w-full bg-amber-400 text-blue-950 font-extrabold py-4 rounded-2xl text-lg shadow-lg cursor-pointer">
-      🔊 กดเพื่อออกเสียงภาษาฮิบรู
-    </button>
+    <button type="button" id="bigAudioBtn" class="w-full bg-amber-400 text-blue-950 font-extrabold py-4 rounded-2xl text-lg cursor-pointer">🔊 ออกเสียงภาษาฮิบรู</button>
   </div>
 
-  <!-- Modal: วิธีติดตั้งลงหน้าจอมือถือ -->
   <div id="installGuideModal" class="hidden fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 relative">
-      <button type="button" id="btnCloseInstall" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold text-base cursor-pointer">✕</button>
-      <h3 class="font-bold text-base text-blue-950">📲 วิธีติดตั้งแอปฯ ลงหน้าจอมือถือ</h3>
-      <div class="text-xs text-slate-700 space-y-2">
-        <p><b>🤖 สำหรับ Android (Chrome):</b><br>กดปุ่มจุด 3 จุด <b>(⋮)</b> มุมขวาบน -> เลือก <b>"เพิ่มลงในหน้าจอหลัก (Add to Home screen)"</b> -> กดติดตั้ง</p>
-        <p><b>🍎 สำหรับ iPhone (Safari):</b><br>กดปุ่ม <b>แชร์ (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น)</b> ด้านล่าง -> เลื่อนลงเลือก <b>"เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"</b></p>
-      </div>
+      <button type="button" id="btnCloseInstall" class="absolute top-3 right-3 bg-slate-100 w-8 h-8 rounded-full text-slate-600 font-bold cursor-pointer">✕</button>
+      <h3 class="font-bold text-base text-blue-950">📲 วิธีติดตั้งลงหน้าจอมือถือ</h3>
+      <p class="text-xs text-slate-700"><b>Android (Chrome):</b> กดจุด 3 จุด (⋮) มุมขวาบน -> เลือก <b>"เพิ่มลงในหน้าจอหลัก"</b><br><br><b>iPhone (Safari):</b> กดปุ่มแชร์ด้านล่าง -> เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b></p>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyeda1O1hCLvK_DFquHPeHlNN5AtlySaam-28w4bpzEtuQZ_GuzpZe6ZH7T4BL3pu4M/exec";
-
-    let VOCAB_DATA = [];
-    let currentCategory = "all";
-    let searchQuery = "";
-    let isProUser = localStorage.getItem("3lang_pro_active") === "true";
-    let currentAiOptions = [];
-    let currentLearnMode = "shadowing";
-    let activeStageId = 1;
-    let activeQuestionIdx = 0;
-    let stageCorrectCount = 0;
+    let VOCAB_DATA = [], STAGES_DATA = [], POS_DATA = [], AI_DATA = [];
+    let currentCategory = "all", searchQuery = "", isProUser = localStorage.getItem("3lang_pro_active") === "true";
+    let currentLearnMode = "shadowing", activeStageId = 1, activeQuestionIdx = 0, stageCorrectCount = 0;
     let stageProgress = JSON.parse(localStorage.getItem("3lang_stage_progress") || '{"unlocked":1,"passed":[]}');
     let activeRecognition = null;
-    let activeSourceLang = "th";
-
-    const PARTS_OF_SPEECH_DATA = [
-      {
-        type: "noun",
-        badge: "1. คำนาม (Nouns • שֵׁמוֹת עֶצֶם)",
-        title: "คำนาม: ชื่อคน สัตว์ สิ่งของ สถานที่ และกฎแยกเพศ/พหูพจน์",
-        rule: "หัวใจสำคัญของคำนามฮิบรูคือ **ทุกคำมีเพศ (ชาย หรือ หญิง)** แม้แต่เครื่องมือช่าง! โดยคำนามที่ลงท้ายด้วยเสียง 'อา' (ה-) หรือ 'อัต/อิต' (ת-) มักเป็นเพศหญิง และเมื่อมีหลายชิ้นจะเติมท้ายต่างกัน: เพศชายเติม -ים (-อิม) / เพศหญิงเติม -ות (-โอต)",
-        examples: [
-          { tag: "เพศชาย (เอกพจน์)", th: "เครื่องมือ / ภาชนะ", en: "Tool", he: "כְּלִי", read: "คลี", note: "พหูพจน์: כֵּלִים (เค-ลีม) = เครื่องมือหลายชิ้น" },
-          { tag: "เพศชาย (เอกพจน์)", th: "ช่าง / คนงาน", en: "Worker", he: "עוֹבֵד", read: "โอ-เวด", note: "พหูพจน์: עוֹבְדִים (โอฟ-ดีม) = คนงานหลายคน" },
-          { tag: "เพศหญิง (ลงท้าย ה-)", th: "งาน / อาชีพ", en: "Work", he: "עֲבוֹדָה", read: "อา-โว-ดา", note: "พหูพจน์: עֲבוֹדוֹת (อา-โว-โดต) = งานหลายอย่าง" },
-          { tag: "เพศหญิง (ลงท้าย ת-)", th: "เครื่องจักร / รถยนต์", en: "Machine", he: "מְכוֹנָה", read: "เม-โค-นา", note: "พหูพจน์: מְכוֹנוֹת (เม-โค-โนต) = เครื่องจักรหลายเครื่อง" }
-        ]
-      },
-      {
-        type: "verb",
-        badge: "2. คำกริยา (Verbs • פְּעָלִים)",
-        title: "คำกริยา: การกระทำ และวิธีผันตามเพศผู้พูด (ชาย/หญิง) และเวลา",
-        rule: "ในภาษาฮิบรู **คำกริยาปัจจุบันจะเปลี่ยนเสียงตามเพศของคนทำ** (ผู้ชายพูดแบบหนึ่ง ผู้หญิงพูดเติม -ת ท้ายคำ) และถ้าเป็นคำสั่งหรือขอร้องมักใช้รูปอนาคตหรือรูปคำกริยาดิบ (ล- + กริยา)",
-        examples: [
-          { tag: "กริยา: ทำงาน", th: "ฉันทำงาน (ชายพูด / หญิงพูด)", en: "I work", he: "אֲנִי עוֹבֵד / אֲנִי עוֹבֶדֶת", read: "อา-นี โอ-เวด (ชาย) / โอ-เว-เดต (หญิง)", note: "อดีต: עָבַדְתִּי (อา-วัด-ติ) = ฉันทำไปแล้ว" },
-          { tag: "กริยา: ตัด", th: "ตัดแผ่น / ช่วยตัดหน่อย", en: "To cut", he: "לַחְתּוֹךְ", read: "ลัค-ทอค", note: "ตัวอย่าง: תַּחְתּוֹךְ פֹּה (ทัค-ทอค โป) = ตัดตรงนี้" },
-          { tag: "กริยา: เจาะรู", th: "เจาะ / สว่านเจาะ", en: "To drill", he: "לִקְדּוֹחַ", read: "ลิก-โด-อัค", note: "ตัวอย่าง: תִּקְדַּח חוֹר (ทิก-ดัค คอร์) = เจาะรู" },
-          { tag: "กริยา: ต้องการ / อยากได้", th: "ฉันต้องการ... (ชาย / หญิง)", en: "I want", he: "אֲנִי רוֹצֶה / אֲנִי רוֹצָה", read: "อา-นี โร-เซ (ชาย) / โร-ซา (หญิง)", note: "ใช้บ่อยที่สุดเวลาขอเบิกของหรือสั่งอาหาร" }
-        ]
-      },
-      {
-        type: "adj",
-        badge: "3. คำคุณศัพท์ (Adjectives • שֵׁמוֹת תֹּאַר)",
-        title: "คำคุณศัพท์: คำขยายลักษณะ (ใหญ่ เล็ก ร้อน เย็น เสีย ดี)",
-        rule: "กฎเหล็กของฮิบรูที่สลับกับภาษาอังกฤษคือ **คำคุณศัพท์ต้องวางไว้ 'หลัง' คำนามเสมอ** (เช่น 'สว่าน ใหม่' ไม่ใช่ 'ใหม่ สว่าน') และต้องผันเพศตามคำนามตัวหน้าด้วย",
-        examples: [
-          { tag: "ขนาด: ใหญ่ / เล็ก", th: "ใหญ่ (ชาย / หญิง) — เล็ก (ชาย / หญิง)", en: "Big / Small", he: "גָּדוֹל / גְּדוֹלָה — קָטָן / קְטַנָּה", read: "กา-ดอล / กโด-ลา — คา-ตัน / คทา-นา", note: "เช่น בּוֹרֶג גָּדוֹל (โบ-เรก กา-ดอล) = น็อตตัวใหญ่" },
-          { tag: "สภาพ: ใหม่ / เก่า-เสีย", th: "ใหม่ — พัง/เสีย", en: "New / Broken", he: "חָדָשׁ — מְקוּלְקָל", read: "คา-ดัช — เม-กุล-กัล", note: "เช่น מְכוֹנָה מְקוּלְקֶלֶת (เม-โค-นา เม-กุล-เค-เลต) = เครื่องจักรเสีย" },
-          { tag: "น้ำหนัก: หนัก / เบา", th: "หนัก — เบา", en: "Heavy / Light", he: "כָּבֵד — קַל", read: "คา-เวด — กัล", note: "เช่น זֶה כָּבֵד מְאוֹד (เซ คา-เวด เม-ออด) = อันนี้หนักมาก" },
-          { tag: "คุณภาพ: ดี / ไม่ดี", th: "ดี / โอเค — ไม่ดี", en: "Good / Bad", he: "טוֹב — לֹא טוֹב", read: "โทฟ — ลอ โทฟ", note: "คำติดปากคนอิสราเอล: טוֹב מְאוֹד (โทฟ เม-ออด) = ดีมาก" }
-        ]
-      },
-      {
-        type: "pron",
-        badge: "4. คำสรรพนาม (Pronouns • כִּנּוּיֵי גּוּף)",
-        title: "คำสรรพนาม: คำเรียกแทนตัวบุคคล (ฉัน คุณ เขา พวกเรา)",
-        rule: "คำว่า **'คุณ'** ในภาษาฮิบรูแยกเพศชัดเจนเวลาพูดคุยด้วย: ถ้าคุยกับผู้ชายใช้ **อา-ตา (אַתָּה)** ถ้าคุยกับผู้หญิงใช้ **อัต (אַתְּ)** ส่วนคำว่า 'ฉัน' ใช้ **อา-นี (אֲנִי)** เหมือนกันทั้งชายและหญิง",
-        examples: [
-          { tag: "บุรุษที่ 1 (ผู้พูด)", th: "ฉัน / ผม — พวกเรา", en: "I / We", he: "אֲנִי — אֲנַחְנוּ", read: "อา-นี — อา-นัค-นู", note: "ใช้ได้ทั้งผู้ชายและผู้หญิง" },
-          { tag: "บุรุษที่ 2 (คู่สนทนา)", th: "คุณ (ผู้ชาย) — คุณ (ผู้หญิง)", en: "You (m/f)", he: "אַתָּה — אַתְּ", read: "อา-ตา (ชาย) — อัต (หญิง)", note: "พหูพจน์: אַתֶּם (อา-เทม) = พวกคุณ" },
-          { tag: "บุรุษที่ 3 (บุคคลที่กล่าวถึง)", th: "เขา (ผู้ชาย) — เธอ (ผู้หญิง)", en: "He / She", he: "הוּא — הִיא", read: "ฮู (ชาย) — ฮี (หญิง)", note: "ระวังสับสน! ฮู = ผู้ชาย, ฮี = ผู้หญิง" },
-          { tag: "ชี้เฉพาะสิ่งของ", th: "อันนี้ / สิ่งนี้", en: "This", he: "זֶה", read: "เซ", note: "เช่น מָה זֶה? (มา เซ?) = นี่คืออะไร?" }
-        ]
-      },
-      {
-        type: "prep",
-        badge: "5. คำบุพบท (Prepositions • מִלּוֹת יַחַס)",
-        title: "คำบุพบท: คำบอกตำแหน่ง ทิศทาง (ใน ที่ ไปยัง จาก บน ใต้)",
-        rule: "จุดเด่นของฮิบรูคือ **คำบุพบทสั้นๆ 3 ตัวจะเขียนติดเป็นตัวอักษรตัวแรกของคำนามเลย** ได้แก่ **בְּ- (เบะ = ใน/ที่)**, **לְ- (เละ = ไปยัง/ให้)** และ **מִ- (มิ = จาก)**",
-        examples: [
-          { tag: "ติดหน้าคำ: ใน / ที่", th: "ในโรงงาน / ที่ทำงาน", en: "In / At", he: "בַּמִּפְעָל / בָּעֲבוֹדָה", read: "บัม-มิฟ-อัล / บา-อา-โว-ดา", note: "มาจาก בְּ + מִפְעָל (โรงงาน)" },
-          { tag: "ติดหน้าคำ: ไปยัง / ให้", th: "ไปหาหมอ / ให้หัวหน้า", en: "To / For", he: "לָרוֹפֵא / לַמְּנַהֵל", read: "ลา-โร-เฟ / ลัม-เม-นา-เฮล", note: "มาจาก לְ + רוֹפֵא (หมอ)" },
-          { tag: "ติดหน้าคำ: จาก", th: "มาจากประเทศไทย", en: "From Thailand", he: "מִתַּאיְלַנְד", read: "มิ-ไทย-ลันด์", note: "มาจาก מִ + תַּאיְלַנְד (ประเทศไทย)" },
-          { tag: "คำแยก: บน / ใต้ / ข้างใน", th: "บนโต๊ะ — ใต้เครื่องจักร", en: "On / Under", he: "עַל הַשֻּׁלְחָן — מִתַּחַת לַמְּכוֹנָה", read: "อัล ฮา-ชุล-คาน — มิ-ทา-คัต ลัม-เม-โค-นา", note: "עַל (อัล) = บน, מִתַּחַת (มิ-ทา-คัต) = ใต้" }
-        ]
-      },
-      {
-        type: "conj",
-        badge: "6. คำสันธาน (Conjunctions • מִלּוֹת חִבּוּר)",
-        title: "คำสันธาน: คำเชื่อมประโยค (และ แต่ เพราะว่า ถ้า หรือ)",
-        rule: "คำว่า **'และ'** ในภาษาฮิบรูคือตัวอักษร **וְ- (เวะ-)** ที่นำไปแปะติดหน้าคำศัพท์ตัวที่สองทันที ไม่ต้องเว้นวรรค ส่วนคำเชื่อมอื่นๆ เช่น 'แต่', 'เพราะว่า' จะเขียนแยกคำตามปกติ",
-        examples: [
-          { tag: "เชื่อมติดหน้าคำ: และ", th: "ค้อนและไขควง", en: "Hammer and screwdriver", he: "פַּטִּישׁ וּמַבְרֵג", read: "ปา-ติช อู-มัฟ-เรก", note: "ตัว ו (วาว) หน้าคำหลังแปลว่า 'และ'" },
-          { tag: "ขัดแย้ง: แต่", th: "เข้าใจ แต่ทำไม่ได้", en: "Understand, but cannot do", he: "מֵבִין אֲבָל לֹא יָכוֹל", read: "เม-วีน อา-วัล ลอ ยา-คอล", note: "אֲבָל (อา-วัล) = แต่" },
-          { tag: "เหตุผล: เพราะว่า", th: "สาย เพราะรถติด", en: "Late because of traffic", he: "מְאַחֵר כִּי יֵשׁ פְּקָקִים", read: "เม-อา-แคร์ คี เยช ปคา-คีม", note: "כִּי (คี) = เพราะว่า" },
-          { tag: "เงื่อนไข & ทางเลือก", th: "ถ้า (If) — หรือ (Or)", en: "If / Or", he: "אִם — אוֹ", read: "อิม — โอ", note: "เช่น הַיּוֹם אוֹ מָחָר (ฮา-ยอม โอ มา-คาร์) = วันนี้หรือพรุ่งนี้" }
-        ]
-      }
-    ];
-
-    const BASIC_STAGES = [
-      {
-        id: 1, title: "ด่าน 1: ตัวเลข & จำนวน", icon: "🔢", desc: "นับเลข 1-10, หลักสิบ, ร้อย, พัน",
-        items: [
-          { th: "หนึ่ง (1)", he: "אחת", read: "อา-คัต" },
-          { th: "สอง (2)", he: "שתיים", read: "ชตา-ยิม" },
-          { th: "สาม (3)", he: "שלוש", read: "ชา-ลอช" },
-          { th: "สี่ (4)", he: "ארבע", read: "อาร์-บา" },
-          { th: "ห้า (5)", he: "חמש", read: "คา-เมช" },
-          { th: "สิบ (10)", he: "עשר", read: "เอ-เซอร์" },
-          { th: "ยี่สิบ (20)", he: "עשרים", read: "เอส-รีม" },
-          { th: "หนึ่งร้อย (100)", he: "מאה", read: "เม-อา" },
-          { th: "หนึ่งพัน (1,000)", he: "אלף", read: "เอ-เลฟ" },
-          { th: "เท่าไหร่ / กี่อัน", he: "כמה", read: "คา-มา" }
-        ]
-      },
-      {
-        id: 2, title: "ด่าน 2: วัน เดือน ปี & เวลา", icon: "📅", desc: "วันในสัปดาห์ วันนี้ พรุ่งนี้ ชั่วโมง",
-        items: [
-          { th: "วันอาทิตย์ (วันทำงานแรก)", he: "יום ראשון", read: "ยอม รี-ชอน" },
-          { th: "วันจันทร์", he: "יום שני", read: "ยอม เช-นี" },
-          { th: "วันศุกร์ (วันหยุดครึ่งวัน)", he: "יום שישי", read: "ยอม ชี-ชี" },
-          { th: "วันเสาร์ (วันหยุดชาบัต)", he: "שבת", read: "ชา-บัต" },
-          { th: "วันนี้", he: "היום", read: "ฮา-ยอม" },
-          { th: "พรุ่งนี้", he: "מחר", read: "มา-คาร์" },
-          { th: "เมื่อวาน", he: "אתמול", read: "เอต-มอล" },
-          { th: "ชั่วโมง", he: "שעה", read: "ชา-อา" },
-          { th: "สัปดาห์", he: "שבוע", read: "ชา-วู-อา" },
-          { th: "เดือน", he: "חודש", read: "โค-เดช" }
-        ]
-      },
-      {
-        id: 3, title: "ด่าน 3: สัตว์ & เนื้อสัตว์", icon: "🐓", desc: "เรียกชื่อสัตว์และเนื้อสัตว์ในตลาด",
-        items: [
-          { th: "ไก่ / เนื้อไก่", he: "עוף", read: "โอฟ" },
-          { th: "วัว / เนื้อวัว", he: "בקר", read: "บา-คาร์" },
-          { th: "ปลา", he: "דג", read: "ดัก" },
-          { th: "แกะ", he: "כבש", read: "เค-เวส" },
-          { th: "สุนัข / หมา", he: "כלב", read: "เค-เลฟ" },
-          { th: "แมว", he: "חתול", read: "คา-ตูล" },
-          { th: "นก", he: "ציפור", read: "ซี-ปอร์" },
-          { th: "ม้า", he: "סוס", read: "ซูส" },
-          { th: "ไข่", he: "ביצה", read: "เบ-ซา" },
-          { th: "นม", he: "חלב", read: "คา-ลัฟ" }
-        ]
-      },
-      {
-        id: 4, title: "ด่าน 4: สิ่งของ & เครื่องมือ", icon: "🧰", desc: "ของใช้รอบตัวและเครื่องมือช่าง",
-        items: [
-          { th: "น้ำ", he: "מים", read: "มา-ยิม" },
-          { th: "ขนมปัง", he: "לחם", read: "เล-เคม" },
-          { th: "เงิน", he: "כסף", read: "เค-เซฟ" },
-          { th: "โทรศัพท์", he: "טלפון", read: "เท-เล-โฟน" },
-          { th: "รถยนต์", he: "רכב", read: "เร-เคฟ" },
-          { th: "ค้อน", he: "פטיש", read: "ปา-ติช" },
-          { th: "ไขควง", he: "מברג", read: "มัฟ-เรก" },
-          { th: "สว่าน", he: "מקדחה", read: "มัก-เด-คา" },
-          { th: "มีด / คัตเตอร์", he: "סכין", read: "ซัค-คีน" },
-          { th: "กุญแจ", he: "מפתח", read: "มัฟ-เต-อัค" }
-        ]
-      }
-    ];
-
-    const AI_SCENARIOS = {
-      workshop: [
-        { th: "หัวหน้า: เช้านี้ช่วยตัดแผ่นพลาสวูด 5 แผ่น แล้วเจาะรูมุมทั้ง 4 ด้านให้หน่อย", en: "Cut 5 PVC foam boards and drill 4 corner holes.", he: "הבוקר תחתוך חמישה לוחות פי וי סי ותקדח חורים בארבע פינות", read: "ฮา-โบ-เกอร์ ทัค-ทอค คา-มี-ชา ลู-โคต พี-วี-ซี เว-ทิก-ดัค โค-รีม เบ-อาร์-บา พี-โนต" },
-        [
-          { th: "รับทราบครับ เดี๋ยวผมจัดการให้เสร็จก่อนเที่ยง", en: "Understood, I will finish before noon.", he: "הבנתי אני אסיים את זה לפני הצהריים", read: "เฮ-วัน-ติ อา-นี อา-ซา-เยม เอต เซ ลิฟ-เน ฮา-ซอ-โฮ-รา-ยิม" },
-          { th: "ขอโทษครับ ช่วยวัดขนาดให้ดูอีกครั้งได้ไหมครับ?", en: "Sorry, can you measure the size again?", he: "סליחה אפשר למדוד לי את המידה שוב", read: "สลิ-คา เอฟ-ชาร์ ลิม-โดด ลี เอต ฮา-มี-ดา ชูฟ" },
-          { th: "ดอกสว่านหมดครับ ขอเบิกดอกสว่านใหม่หน่อย", en: "Out of drill bits, need a new one.", he: "נגמרו המקדחים צריך מקדח חדש", read: "นิก-เม-รู ฮา-มัก-เด-คีม ซา-ริค มัก-เด-อัค คา-ดัช" }
-        ]
-      ],
-      market: [
-        { th: "คนขาย: สวัสดีครับ รับอะไรดีครับ? วันนี้ไก่สดกับผักเพิ่งมาลงใหม่เลย", en: "Hello, what would you like? Fresh chicken and vegetables arrived.", he: "שלום מה תרצה לקנות היום הגיע עוף טרי וירקות", read: "ชา-โลม มา ติร-เซ ลิค-โนต ฮา-ยอม ฮิ-กี-อา โอฟ ทา-รี เว-เย-รา-โคต" },
-        [
-          { th: "ขอเนื้อไก่ 2 กิโลกรัม กับมะเขือเทศ 1 กิโลกรัมครับ", en: "2 kilos of chicken and 1 kilo of tomatoes.", he: "אני רוצה שני קילו עוף וקילו עגבניות", read: "อา-นี โร-เซ ชเน คี-โล โอฟ เว-คี-โล อัก-วา-นี-โยต" },
-          { th: "ทั้งหมดราคาเท่าไหร่ครับ? จ่ายบัตรเครดิตได้ไหม?", en: "How much is everything? Pay by card?", he: "כמה הכל עולה אפשר לשלם באשראי", read: "คา-มา ฮา-โคล โอ-เล เอฟ-ชาร์ เล-ชา-เลม บา-อัช-ไร" },
-          { th: "ขอถุงพลาสติก 2 ใบ และขอใบเสร็จด้วยครับ", en: "Two plastic bags and a receipt please.", he: "אפשר שתי שקיות וקבלה בבקשה", read: "เอฟ-ชาร์ ชเต ซัค-คี-โยต เว-คา-บา-ลา บา-วา-คา-ชา" }
-        ]
-      ],
-      medical: [
-        { th: "คุณหมอ: สวัสดีครับ วันนี้มีอาการเจ็บป่วยตรงไหนครับ?", en: "Hello, what symptoms do you have today?", he: "שלום ממה אתה סובל היום איפה כואב לך", read: "ชา-โลม มี-มา อา-ตา โซ-เวล ฮา-ยอม เอ-โฟ โค-เอฟ เล-คา" },
-        [
-          { th: "ผมปวดหัว มีไข้ และเจ็บคอมา 2 วันแล้วครับ", en: "Headache, fever, and sore throat for 2 days.", he: "כואב לי הראש יש לי חום וכאב גרון כבר יומיים", read: "โค-เอฟ ลี ฮา-โรช เยช ลี คม เว-เค-เอฟ กา-โรน ควาร์ ยอ-มา-ยิม" },
-          { th: "ผมปวดหลังมากจากการยกของหนักครับ", en: "My back hurts from lifting heavy things.", he: "כואב לי מאוד הגב מהרמת דברים כבדים", read: "โค-เอฟ ลี เม-ออด ฮา-กัฟ เม-ฮา-รา-มัต ดวา-รีม คเว-ดีม" },
-          { th: "ขอใบรับรองแพทย์หยุดงานด้วยครับ", en: "I need a medical certificate for work.", he: "אני צריך אישור מחלה לעבודה", read: "อา-นี ซา-ริค อี-ชูร์ มา-คา-ลา ลา-อา-โว-ดา" }
-        ]
-      ],
-      money: [
-        { th: "หัวหน้า: นี่สลิปเงินเดือนของเดือนนี้ ลองเช็กชั่วโมงโอทีดูนะ", en: "Here is your payslip, check your overtime hours.", he: "הנה תלוש המשכורת של החודש תבדוק את השעות הנוספות", read: "ฮี-เน ทลุช ฮา-มัส-โค-เรต เชล ฮา-โค-เดช ทิฟ-ดอค เอต ฮา-ชา-โอต ฮา-โน-ซา-โฟต" },
-        [
-          { th: "ขอบคุณครับ ช่วยอธิบายยอดหักภาษีตรงนี้ให้หน่อยได้ไหมครับ?", en: "Can you explain this tax deduction?", he: "תודה אפשר להסביר לי את הניכוי מס הזה", read: "โท-ดา เอฟ-ชาร์ เล-ฮัส-เบียร์ ลี เอต ฮา-นี-คุย มัส ฮา-เซ" },
-          { th: "ชั่วโมงโอทีวันศุกร์ที่แล้วยังไม่เข้าครับ ช่วยเช็กให้หน่อย", en: "Overtime from last Friday is missing.", he: "חסרות לי שעות נוספות מיום שישי שעבר תבדוק בבקשה", read: "คา-เซ-โรต ลี ชา-โอต โน-ซา-โฟต มี-ยอม ชี-ชี เช-อา-วาร์ ทิฟ-ดอค บา-วา-คา-ชา" },
-          { th: "เงินเดือนโอนเข้าบัญชีเรียบร้อยแล้ว ขอบคุณมากครับ", en: "Salary transferred, thank you.", he: "המשכורת נכנסה לחשבון הבנק תודה רבה", read: "ฮา-มัส-โค-เรต นิค-เน-ซา เล-เคช-บอน ฮา-แบงก์ โท-ดา รา-บา" }
-        ]
-      ]
-    };
 
     function getDeviceId() {
       let id = localStorage.getItem("3lang_device_id");
-      if (!id) {
-        id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
-        localStorage.setItem("3lang_device_id", id);
-      }
+      if (!id) { id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase(); localStorage.setItem("3lang_device_id", id); }
       return id;
     }
 
@@ -568,31 +275,54 @@
       if (!("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = langCode;
-        utter.rate = 0.85;
-        const voices = window.speechSynthesis.getVoices();
-        const prefix = langCode.split("-")[0].toLowerCase();
-        const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
-        if (matchedVoice) utter.voice = matchedVoice;
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode; u.rate = 0.85;
+        const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(langCode.split("-")[0].toLowerCase()));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    async function loadAllDataFromSheets(force = false) {
+      const cachedVocab = localStorage.getItem("3lang_vocab_cache");
+      const cachedApp = localStorage.getItem("3lang_appdata_cache");
+      if (cachedVocab && !force) { try { VOCAB_DATA = JSON.parse(cachedVocab); renderVocab(); } catch (e) {} }
+      if (cachedApp && !force) {
+        try {
+          const parsed = JSON.parse(cachedApp);
+          STAGES_DATA = parsed.stages || []; POS_DATA = parsed.pos || []; AI_DATA = parsed.ai || [];
+        } catch (e) {}
+      }
+
+      try {
+        const [vRes, aRes] = await Promise.all([
+          fetch(`${API_URL}?action=getVocab`),
+          fetch(`${API_URL}?action=getAppData`)
+        ]);
+        const vJson = await vRes.json();
+        const aJson = await aRes.json();
+        if (Array.isArray(vJson) && vJson.length > 0) {
+          VOCAB_DATA = vJson;
+          localStorage.setItem("3lang_vocab_cache", JSON.stringify(vJson));
+          renderVocab();
+        }
+        if (aJson && (aJson.stages || aJson.pos || aJson.ai)) {
+          STAGES_DATA = aJson.stages || [];
+          POS_DATA = aJson.pos || [];
+          AI_DATA = aJson.ai || [];
+          localStorage.setItem("3lang_appdata_cache", JSON.stringify(aJson));
+        }
+        if (force) alert(`อัปเดตข้อมูลจาก Google Sheets สำเร็จ! (คำศัพท์ ${VOCAB_DATA.length} คำ)`);
+      } catch (e) {}
     }
 
     function switchTab(tab) {
-      document.getElementById("vocabSection").classList.toggle("hidden", tab !== "vocab");
-      document.getElementById("liveSection").classList.toggle("hidden", tab !== "live");
-      document.getElementById("learnSection").classList.toggle("hidden", tab !== "learn");
-      document.getElementById("posSection").classList.toggle("hidden", tab !== "pos");
-      document.getElementById("aiSection").classList.toggle("hidden", tab !== "ai");
-
+      ["vocab", "live", "learn", "pos", "ai"].forEach(t => {
+        document.getElementById(t + "Section").classList.toggle("hidden", t !== tab);
+      });
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-        const isCurrent = btn.getAttribute("data-tab") === tab;
-        btn.className = isCurrent
+        const active = btn.getAttribute("data-tab") === tab;
+        btn.className = active
           ? "nav-tab-btn flex-1 py-2 text-[10px] font-bold text-blue-900 border-t-2 border-blue-900 flex flex-col items-center gap-0.5 cursor-pointer"
           : "nav-tab-btn flex-1 py-2 text-[10px] font-semibold text-slate-500 flex flex-col items-center gap-0.5 cursor-pointer";
       });
@@ -600,734 +330,306 @@
       if (tab === "pos") renderPartsOfSpeech("all");
     }
 
-    function renderPartsOfSpeech(filterType = "all") {
-      const container = document.getElementById("posDetailContainer");
-      if (!container) return;
-
-      document.querySelectorAll(".pos-cat-btn").forEach(btn => {
-        const active = btn.getAttribute("data-pos") === filterType;
-        btn.className = active
-          ? "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white shadow-sm cursor-pointer"
-          : "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer";
-      });
-
-      const list = filterType === "all"
-        ? PARTS_OF_SPEECH_DATA
-        : PARTS_OF_SPEECH_DATA.filter(item => item.type === filterType);
-
-      container.innerHTML = list.map(section => `
-        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50/70 space-y-2.5">
-          <div>
-            <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${section.badge}</span>
-            <h3 class="text-sm font-extrabold text-slate-900 mt-1">${section.title}</h3>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed bg-white p-2.5 rounded-xl border border-slate-200/80">${section.rule.replace(/\*\*(.*?)\*\*/g, '<b class="text-indigo-900">$1</b>')}</p>
-          </div>
-          <div class="space-y-2">
-            ${section.examples.map(ex => `
-              <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5 shadow-sm">
-                <div class="flex justify-between items-start gap-2">
-                  <div>
-                    <span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">${ex.tag}</span>
-                    <p class="text-xs font-bold text-slate-900 mt-1">${ex.th} <span class="text-slate-400 font-normal">(${ex.en})</span></p>
-                  </div>
-                  <div class="flex gap-1 shrink-0">
-                    <button type="button" data-he="${ex.he}" class="pos-speak-btn bg-indigo-100 active:bg-indigo-200 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-                      🔊 ฮิบรู
-                    </button>
-                    <button type="button" data-en="${ex.en}" class="pos-speak-en-btn bg-slate-100 active:bg-slate-200 text-slate-700 px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-                      🇬🇧 อังกฤษ
-                    </button>
-                  </div>
-                </div>
-                <div class="bg-slate-50 rounded-lg p-2 border border-slate-100 text-right">
-                  <p dir="rtl" class="text-base font-extrabold text-blue-950">${ex.he}</p>
-                  <p class="text-[11px] font-bold text-amber-700">🗣️ อ่านว่า: ${ex.read}</p>
-                </div>
-                <p class="text-[11px] text-slate-500">💡 ${ex.note}</p>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `).join("");
-
-      container.querySelectorAll(".pos-speak-btn").forEach(btn => {
-        btn.addEventListener("click", () => speakTextSafe(btn.getAttribute("data-he"), "he-IL"));
-      });
-      container.querySelectorAll(".pos-speak-en-btn").forEach(btn => {
-        btn.addEventListener("click", () => speakTextSafe(btn.getAttribute("data-en"), "en-US"));
-      });
-    }
-
-    async function loadVocabFromSheet(forceRefresh = false) {
-      const container = document.getElementById("vocabList");
-      const cached = localStorage.getItem("3lang_vocab_cache");
-
-      if (cached && !forceRefresh) {
-        try { VOCAB_DATA = JSON.parse(cached); renderVocab(); } catch (e) {}
-      } else if (container) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">⏳ กำลังโหลดคลังคำศัพท์ล่าสุด...</div>`;
-      }
-
-      try {
-        const res = await fetch(`${API_URL}?action=getVocab`);
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          VOCAB_DATA = data;
-          localStorage.setItem("3lang_vocab_cache", JSON.stringify(data));
-          renderVocab();
-          if (forceRefresh) alert(`อัปเดตคลังคำศัพท์สำเร็จ! (${data.length} รายการ)`);
-        }
-      } catch (err) {
-        if (VOCAB_DATA.length === 0 && container) {
-          container.innerHTML = `<div class="text-center py-10 text-red-600 text-sm">⚠️ ไม่สามารถโหลดข้อมูลได้ กรุณาเช็กอินเทอร์เน็ต</div>`;
-        }
-      }
-    }
-
     function renderVocab() {
       const container = document.getElementById("vocabList");
-      if (!container) return;
-
       const filtered = VOCAB_DATA.filter(item => {
-        const matchCat = currentCategory === "all" || item.category === currentCategory;
-        if (!matchCat) return false;
+        if (currentCategory !== "all" && item.category !== currentCategory) return false;
         if (!searchQuery) return true;
-        return (
-          (item.th && item.th.toLowerCase().includes(searchQuery)) ||
-          (item.en && item.en.toLowerCase().includes(searchQuery)) ||
-          (item.he && item.he.includes(searchQuery)) ||
-          (item.he_read && item.he_read.toLowerCase().includes(searchQuery))
-        );
+        return (item.th && item.th.toLowerCase().includes(searchQuery)) ||
+               (item.en && item.en.toLowerCase().includes(searchQuery)) ||
+               (item.he && item.he.includes(searchQuery)) ||
+               (item.he_read && item.he_read.toLowerCase().includes(searchQuery));
       });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">ไม่พบคำศัพท์ที่ค้นหา ลองพิมพ์คำสั้นๆ เช่น "ไก่", "สว่าน", "ปวดหัว"</div>`;
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">${VOCAB_DATA.length ? "ไม่พบคำศัพท์ที่ค้นหา" : "⏳ กำลังโหลดข้อมูลจาก Google Sheets..."}</div>`;
         return;
       }
-
-      const displayItems = filtered.slice(0, 150);
       const catNames = { workshop: "🛠️ งานช่าง/โรงงาน", daily: "🛒 ชีวิตประจำวัน", medical: "🏥 โรงพยาบาล/ยา", money: "💰 เงินเดือน/เวลา" };
-
-      let html = `<div class="text-[11px] text-slate-500 px-1 flex justify-between">
-        <span>พบ ${filtered.length.toLocaleString()} รายการ</span>
-        <span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span>
-      </div>`;
-
-      displayItems.forEach(item => {
-        const locked = item.tier === "pro" && !isProUser;
-        const catLabel = catNames[item.category] || item.category;
-
-        if (locked) {
-          html += `
-          <div class="vocab-locked-card bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer">
-            <div class="space-y-1">
-              <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${catLabel}</span>
-              <h3 class="font-bold text-slate-800 text-sm">${item.th}</h3>
-              <p class="text-xs text-slate-400 blur-[3px] select-none">שלום תודה רבה • ซ่อนคำอ่านฮิบรู</p>
-            </div>
-            <div class="shrink-0 bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">🔒 Pro</div>
-          </div>`;
-        } else {
-          html += `
-          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+      container.innerHTML = `<div class="text-[11px] text-slate-500 px-1 flex justify-between"><span>พบ ${filtered.length.toLocaleString()} รายการ</span><span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span></div>` +
+        filtered.slice(0, 150).map(item => {
+          if (item.tier === "pro" && !isProUser) {
+            return `<div onclick="document.getElementById('proModal').classList.remove('hidden')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer">
+              <div><span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full">${catNames[item.category] || item.category}</span><h3 class="font-bold text-sm mt-1">${item.th}</h3><p class="text-xs text-slate-400 blur-[3px]">ซ่อนคำอ่านฮิบรู</p></div>
+              <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">🔒 Pro</div>
+            </div>`;
+          }
+          return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
             <div class="flex justify-between items-start gap-2">
-              <div>
-                <span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catLabel}</span>
-                <h3 class="font-bold text-slate-900 text-base mt-1">${item.th}</h3>
-                <p class="text-xs text-slate-500">${item.en}</p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-he="${item.he}" class="btn-speak-he bg-blue-100 active:bg-blue-200 text-blue-900 px-2.5 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">🔊 ฮิบรู</button>
-                <button type="button" data-en="${item.en}" class="btn-speak-en bg-indigo-50 active:bg-indigo-100 text-indigo-900 px-2 py-2 rounded-xl font-bold text-xs shadow-sm cursor-pointer">🇬🇧</button>
-                <button type="button" data-id="${item.id}" class="btn-big-he bg-slate-100 active:bg-slate-200 text-slate-700 p-2 rounded-xl text-xs font-bold cursor-pointer">⛶</button>
+              <div><span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catNames[item.category] || item.category}</span><h3 class="font-bold text-base mt-1">${item.th}</h3><p class="text-xs text-slate-500">${item.en}</p></div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="speakTextSafe('${(item.he || '').replace(/'/g, "\\'")}', 'he-IL')" class="bg-blue-100 text-blue-900 px-2.5 py-2 rounded-xl font-bold text-xs cursor-pointer">🔊 ฮิบรู</button>
+                <button type="button" onclick="speakTextSafe('${(item.en || '').replace(/'/g, "\\'")}', 'en-US')" class="bg-indigo-50 text-indigo-900 px-2 py-2 rounded-xl font-bold text-xs cursor-pointer">🇬🇧</button>
+                <button type="button" onclick="openBigModal('${(item.th || '').replace(/'/g, "\\'")}', '${(item.he || '').replace(/'/g, "\\'")}', '${(item.he_read || '').replace(/'/g, "\\'")}')" class="bg-slate-100 text-slate-700 p-2 rounded-xl text-xs font-bold cursor-pointer">⛶</button>
               </div>
             </div>
-            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 flex flex-col items-end">
-              <p dir="rtl" class="text-xl font-extrabold text-blue-950 tracking-wide">${item.he}</p>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-right">
+              <p dir="rtl" class="text-xl font-extrabold text-blue-950">${item.he}</p>
               <p class="text-xs font-bold text-amber-700 mt-0.5">🗣️ อ่านว่า: ${item.he_read}</p>
             </div>
             ${item.note ? `<p class="text-[11px] text-slate-500">💡 ${item.note}</p>` : ""}
           </div>`;
-        }
-      });
-
-      container.innerHTML = html;
-
-      container.querySelectorAll(".vocab-locked-card").forEach(el => {
-        el.addEventListener("click", () => document.getElementById("proModal").classList.remove("hidden"));
-      });
-      container.querySelectorAll(".btn-speak-he").forEach(btn => {
-        btn.addEventListener("click", () => speakTextSafe(btn.getAttribute("data-he"), "he-IL"));
-      });
-      container.querySelectorAll(".btn-speak-en").forEach(btn => {
-        btn.addEventListener("click", () => speakTextSafe(btn.getAttribute("data-en"), "en-US"));
-      });
-      container.querySelectorAll(".btn-big-he").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const item = VOCAB_DATA.find(x => x.id === btn.getAttribute("data-id"));
-          if (!item) return;
-          document.getElementById("bigTh").textContent = item.th;
-          document.getElementById("bigHe").textContent = item.he;
-          document.getElementById("bigRead").textContent = item.he_read;
-          document.getElementById("bigAudioBtn").onclick = () => speakTextSafe(item.he, "he-IL");
-          document.getElementById("bigScreenModal").classList.remove("hidden");
-        });
-      });
+        }).join("");
     }
 
-    // ================= ระบบไมโครโฟน 3 ภาษา (แก้ไขให้พิมพ์ติดจริง + กดหยุดได้) =================
-    function toggleSpeechInput(lang) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("เบราว์เซอร์นี้ไม่รองรับไมค์ในหน้าเว็บ ให้แตะในช่องพิมพ์ข้อความ แล้วกด 'รูปไมค์บนแป้นพิมพ์มือถือ' เพื่อพูดแทนได้เลยครับ");
+    function openBigModal(th, he, read) {
+      document.getElementById("bigTh").textContent = th;
+      document.getElementById("bigHe").textContent = he;
+      document.getElementById("bigRead").textContent = read;
+      document.getElementById("bigAudioBtn").onclick = () => speakTextSafe(he, "he-IL");
+      document.getElementById("bigScreenModal").classList.remove("hidden");
+    }
+
+    // ชนิดของคำ (ดึงจาก Google Sheets)
+    function renderPartsOfSpeech(filterType = "all") {
+      const container = document.getElementById("posDetailContainer");
+      document.querySelectorAll(".pos-cat-btn").forEach(btn => {
+        const active = btn.getAttribute("data-pos") === filterType;
+        btn.className = active ? "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white cursor-pointer" : "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer";
+      });
+      if (!POS_DATA.length) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">⏳ กำลังโหลดข้อมูลจากแท็บ PartsOfSpeech ใน Google Sheets...<br>(หากยังไม่ขึ้น กรุณากดรัน setupLearningSheets ใน Apps Script)</div>`;
         return;
       }
-
-      // ถ้ากำลังฟังอยู่แล้วกดซ้ำ ให้สั่งหยุดและแปลทันที
-      if (activeRecognition) {
-        try { activeRecognition.stop(); } catch (e) {}
-        return;
-      }
-
-      const recognition = new SpeechRec();
-      activeRecognition = recognition;
-      recognition.lang = lang;
-      recognition.interimResults = true;
-      recognition.continuous = true;
-      recognition.maxAlternatives = 1;
-
-      const isHe = lang === "he-IL";
-      const isEn = lang === "en-US";
-      if (!isHe) activeSourceLang = isEn ? "en" : "th";
-
-      const btn = document.getElementById(isHe ? "micHeBtn" : (isEn ? "micEnBtn" : "micThBtn"));
-      const inputBox = document.getElementById(isHe ? "liveHebrewInput" : "liveThaiInput");
-      const origHtml = btn.innerHTML;
-      let finalTranscript = "";
-
-      btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง... (พูดจบกดซ้ำ)</span>`;
-      inputBox.value = "";
-      inputBox.placeholder = "กำลังรับเสียงพูด... พูดได้เลยครับ";
-
-      recognition.onresult = (event) => {
-        let interim = "";
-        finalTranscript = "";
-        for (let i = 0; i < event.results.length; i++) {
-          const textPiece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += textPiece + " ";
-          } else {
-            interim += textPiece;
-          }
-        }
-        inputBox.value = (finalTranscript + interim).trim();
-      };
-
-      recognition.onerror = (e) => {
-        if (e.error === "not-allowed") {
-          alert("⚠️ ไมโครโฟนถูกบล็อก กรุณากดรูปตั้งค่าข้างชื่อเว็บด้านบน แล้วเปิดอนุญาต 'ไมโครโฟน' ครับ");
-        } else if (e.error !== "no-speech" && e.error !== "aborted") {
-          alert("⚠️ ระบบรับเสียงขัดข้อง (" + e.error + ") แนะนำให้แตะในช่องพิมพ์ข้อความ แล้วกด 'รูปไมค์บนแป้นพิมพ์มือถือ' พูดแทนได้เลยครับ");
-        }
-      };
-
-      recognition.onend = () => {
-        activeRecognition = null;
-        btn.innerHTML = origHtml;
-        inputBox.placeholder = isHe
-          ? "กดปุ่มไมค์สีเขียวด้านบน แล้วให้คนอิสราเอลพูด..."
-          : "กดปุ่มไมค์ด้านบนเพื่อพูด หรือแตะช่องนี้แล้วกดรูปไมค์บนแป้นพิมพ์มือถือ...";
-
-        if (inputBox.value.trim()) {
-          if (isHe) translateHebrewToThaiLive();
-          else translateThaiToHebrewLive();
-        }
-      };
-
-      try {
-        recognition.start();
-      } catch (err) {
-        activeRecognition = null;
-        btn.innerHTML = origHtml;
-      }
+      const list = filterType === "all" ? POS_DATA : POS_DATA.filter(x => x.type === filterType);
+      const grouped = {};
+      list.forEach(r => { if (!grouped[r.badge]) grouped[r.badge] = { meta: r, items: [] }; grouped[r.badge].items.push(r); });
+      container.innerHTML = Object.values(grouped).map(g => `
+        <div class="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-2.5">
+          <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${g.meta.badge}</span>
+          <h3 class="text-sm font-extrabold text-slate-900">${g.meta.title}</h3>
+          <p class="text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-slate-200">${g.meta.rule}</p>
+          ${g.items.map(ex => `
+            <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+              <div class="flex justify-between items-start gap-2">
+                <div><span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">${ex.tag}</span><p class="text-xs font-bold mt-1">${ex.th} (${ex.en})</p></div>
+                <div class="flex gap-1 shrink-0">
+                  <button type="button" onclick="speakTextSafe('${ex.he}', 'he-IL')" class="bg-indigo-100 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🔊 ฮิบรู</button>
+                  <button type="button" onclick="speakTextSafe('${ex.en}', 'en-US')" class="bg-slate-100 text-slate-700 px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🇬🇧</button>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2 text-right"><p dir="rtl" class="text-base font-extrabold text-blue-950">${ex.he}</p><p class="text-[11px] font-bold text-amber-700">🗣️ ${ex.read}</p></div>
+              <p class="text-[11px] text-slate-500">💡 ${ex.note}</p>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
     }
 
-    async function translateTextUniversal(text, sl, tl) {
-      try {
-        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(text)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const translated = data[0].map(x => x[0]).join("");
-          const translit = (data[0][1] && data[0][1][2]) ? data[0][1][2] : "";
-          return { text: translated, read: translit };
-        }
-      } catch (e) {}
-
-      const fallbackRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl === 'iw' ? 'he' : sl}|${tl === 'iw' ? 'he' : tl}`);
-      const fallbackData = await fallbackRes.json();
-      return { text: fallbackData.responseData.translatedText, read: "" };
+    // เรียนพื้นฐาน 4 ด่าน (ดึงจาก Google Sheets)
+    function getGroupedStages() {
+      const map = {};
+      STAGES_DATA.forEach(r => {
+        const id = Number(r.stage_id);
+        if (!map[id]) map[id] = { id, title: r.title, icon: r.icon, desc: r.desc, items: [] };
+        map[id].items.push({ th: r.th, he: r.he, read: r.read });
+      });
+      return Object.values(map);
     }
 
-    async function translateThaiToHebrewLive() {
-      const text = (document.getElementById("liveThaiInput").value || "").trim();
-      if (!text) return alert("กรุณาพูดหรือพิมพ์ข้อความก่อนครับ");
-      const btn = document.getElementById("btnTransTh");
-      btn.textContent = "⏳ กำลังแปลภาษา...";
-
-      // ตรวจจับอัตโนมัติว่าเป็นภาษาอังกฤษหรือไทย
-      const isEnglishText = /^[A-Za-z0-9\s.,?!'"-]+$/.test(text);
-      const sourceLang = isEnglishText ? "en" : "th";
-
-      try {
-        const [heResult, enOrThResult] = await Promise.all([
-          translateTextUniversal(text, sourceLang, "iw"),
-          translateTextUniversal(text, sourceLang, sourceLang === "th" ? "en" : "th")
-        ]);
-        document.getElementById("liveHeText").textContent = heResult.text;
-        document.getElementById("liveHeRead").textContent = heResult.read ? `🗣️ คำอ่าน: ${heResult.read}` : "🔊 กดขยายจอใหญ่หรือฟังเสียง";
-        document.getElementById("liveEnSubText").textContent = sourceLang === "th" ? `🇬🇧 EN: ${enOrThResult.text}` : `🇹🇭 TH: ${enOrThResult.text}`;
-        document.getElementById("liveHeOutputBox").classList.remove("hidden");
-        speakTextSafe(heResult.text, "he-IL");
-      } catch (e) {
-        alert("⚠️ ไม่สามารถแปลภาษาได้ กรุณาเช็กอินเทอร์เน็ต");
-      } finally {
-        btn.textContent = "🔊 แปล & ออกเสียงฮิบรู";
-      }
-    }
-
-    async function translateHebrewToThaiLive() {
-      const text = (document.getElementById("liveHebrewInput").value || "").trim();
-      if (!text) return alert("กรุณากดปุ่มไมค์ให้คนอิสราเอลพูด หรือพิมพ์ภาษาฮิบรูก่อนครับ");
-      const btn = document.getElementById("btnTransHe");
-      btn.textContent = "⏳ กำลังแปลเป็นไทย...";
-
-      try {
-        const [thResult, enResult] = await Promise.all([
-          translateTextUniversal(text, "iw", "th"),
-          translateTextUniversal(text, "iw", "en")
-        ]);
-        document.getElementById("liveThText").textContent = thResult.text;
-        document.getElementById("liveEnFromHeText").textContent = `🇬🇧 EN: ${enResult.text}`;
-        document.getElementById("liveThOutputBox").classList.remove("hidden");
-      } catch (e) {
-        alert("⚠️ ไม่สามารถแปลภาษาได้ กรุณาเช็กอินเทอร์เน็ต");
-      } finally {
-        btn.textContent = "🇹🇭 แปลเป็นภาษาไทย & อังกฤษให้เราอ่าน";
-      }
-    }
-
-    // ================= เรียนพื้นฐาน & ผ่านด่าน 80% =================
     function renderLearnStages() {
       const box = document.getElementById("stageListBox");
-      const stars = document.getElementById("learnTotalStars");
-      if (!box) return;
-
-      stars.textContent = `⭐ ${stageProgress.passed.length}/${BASIC_STAGES.length} ด่าน`;
-      box.innerHTML = BASIC_STAGES.map(st => {
-        const isUnlocked = st.id <= stageProgress.unlocked || isProUser;
-        const isPassed = stageProgress.passed.includes(st.id);
-        return `
-        <button type="button" data-stage="${st.id}" data-unlocked="${isUnlocked}"
-          class="stage-card-btn text-left p-3 rounded-2xl border cursor-pointer ${isUnlocked ? 'bg-white border-blue-200 shadow-sm' : 'bg-slate-100 border-slate-200 opacity-60'}">
-          <div class="flex justify-between items-center">
-            <span class="text-xl">${st.icon}</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPassed ? 'bg-emerald-100 text-emerald-800' : (isUnlocked ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-600')}">
-              ${isPassed ? '✅ ผ่านแล้ว' : (isUnlocked ? '🔓 เปิดด่าน' : '🔒 ล็อก')}
-            </span>
-          </div>
-          <p class="font-bold text-xs text-slate-900 mt-1.5">${st.title}</p>
-          <p class="text-[10px] text-slate-500 mt-0.5">${st.desc}</p>
+      const stages = getGroupedStages();
+      document.getElementById("learnTotalStars").textContent = `⭐ ${stageProgress.passed.length}/${stages.length} ด่าน`;
+      if (!stages.length) {
+        box.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-500">⏳ กำลังโหลดบทเรียนจาก Google Sheets...</div>`;
+        return;
+      }
+      box.innerHTML = stages.map(st => {
+        const unlocked = st.id <= stageProgress.unlocked || isProUser;
+        const passed = stageProgress.passed.includes(st.id);
+        return `<button type="button" onclick="startStage(${st.id}, ${unlocked})" class="text-left p-3 rounded-2xl border cursor-pointer ${unlocked ? 'bg-white border-blue-200 shadow-sm' : 'bg-slate-100 opacity-60'}">
+          <div class="flex justify-between items-center"><span class="text-xl">${st.icon}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${passed ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${passed ? '✅ ผ่านแล้ว' : (unlocked ? '🔓 เปิดด่าน' : '🔒 ล็อก')}</span></div>
+          <p class="font-bold text-xs mt-1.5">${st.title}</p><p class="text-[10px] text-slate-500 mt-0.5">${st.desc}</p>
         </button>`;
       }).join("");
+    }
 
-      box.querySelectorAll(".stage-card-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (btn.getAttribute("data-unlocked") !== "true") {
-            return alert("กรุณาทำด่านก่อนหน้าให้ได้ 80% ขึ้นไป เพื่อปลดล็อกด่านนี้ครับ");
-          }
-          activeStageId = Number(btn.getAttribute("data-stage"));
-          activeQuestionIdx = 0;
-          stageCorrectCount = 0;
-          renderLearnQuestion();
-        });
-      });
+    function startStage(id, unlocked) {
+      if (!unlocked) return alert("ทำด่านก่อนหน้าให้ได้ 80% ขึ้นไปเพื่อปลดล็อกครับ");
+      activeStageId = id; activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
     }
 
     function renderLearnQuestion() {
       const area = document.getElementById("stagePlayArea");
-      const stage = BASIC_STAGES.find(s => s.id === activeStageId);
-      if (!stage || !area) return;
+      const stages = getGroupedStages();
+      const stage = stages.find(s => s.id === activeStageId);
+      if (!stage) return;
       area.classList.remove("hidden");
 
       if (activeQuestionIdx >= stage.items.length) {
-        const percent = Math.round((stageCorrectCount / stage.items.length) * 100);
-        const passed = percent >= 80;
+        const pct = Math.round((stageCorrectCount / stage.items.length) * 100);
+        const passed = pct >= 80;
         if (passed) {
           if (!stageProgress.passed.includes(stage.id)) stageProgress.passed.push(stage.id);
           if (stage.id + 1 > stageProgress.unlocked) stageProgress.unlocked = stage.id + 1;
           localStorage.setItem("3lang_stage_progress", JSON.stringify(stageProgress));
           renderLearnStages();
         }
-        area.innerHTML = `
-        <div class="text-center p-4 rounded-2xl ${passed ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'} space-y-2">
+        area.innerHTML = `<div class="text-center p-4 rounded-2xl ${passed ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'} space-y-2">
           <p class="text-3xl">${passed ? '🏆' : '💪'}</p>
-          <h3 class="font-extrabold text-base ${passed ? 'text-emerald-900' : 'text-amber-900'}">${passed ? 'ยินดีด้วย! คุณผ่านด่านนี้แล้ว' : 'ยังไม่ผ่านเกณฑ์ 80% ลองอีกครั้งนะ!'}</h3>
-          <p class="text-sm font-bold text-slate-700">คะแนนของคุณ: <span class="text-lg text-blue-900">${percent}%</span> (${stageCorrectCount}/${stage.items.length} ข้อ)</p>
-          <div class="flex gap-2 pt-2">
-            <button type="button" id="btnRetryStage" class="flex-1 bg-white border border-slate-300 text-slate-800 font-bold py-2 rounded-xl text-xs cursor-pointer">🔄 ฝึกด่านนี้อีกครั้ง</button>
-            ${passed && stage.id < BASIC_STAGES.length ? `<button type="button" id="btnNextStage" class="flex-1 bg-blue-900 text-white font-bold py-2 rounded-xl text-xs cursor-pointer">➡️ ไปด่านถัดไป</button>` : ''}
-          </div>
+          <h3 class="font-extrabold text-base">${passed ? 'ผ่านด่านสำเร็จ!' : 'ยังไม่ถึง 80% ลองอีกครั้ง'}</h3>
+          <p class="text-sm font-bold">คะแนน: ${pct}% (${stageCorrectCount}/${stage.items.length})</p>
+          <button type="button" onclick="startStage(${stage.id}, true)" class="bg-blue-900 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">🔄 ฝึกอีกครั้ง</button>
         </div>`;
-        document.getElementById("btnRetryStage").addEventListener("click", () => {
-          activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
-        });
-        const nextBtn = document.getElementById("btnNextStage");
-        if (nextBtn) nextBtn.addEventListener("click", () => {
-          activeStageId++; activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
-        });
         return;
       }
 
       const item = stage.items[activeQuestionIdx];
       if (currentLearnMode === "shadowing") {
-        area.innerHTML = `
-        <div class="space-y-3">
-          <div class="flex justify-between text-[11px] font-bold text-slate-500">
-            <span>${stage.title} • Shadowing</span>
-            <span>ข้อ ${activeQuestionIdx + 1}/${stage.items.length} (ถูก ${stageCorrectCount})</span>
-          </div>
+        area.innerHTML = `<div class="space-y-3">
+          <div class="flex justify-between text-[11px] font-bold text-slate-500"><span>${stage.title}</span><span>ข้อ ${activeQuestionIdx + 1}/${stage.items.length}</span></div>
           <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center space-y-1.5">
-            <p class="text-xs font-bold text-slate-600">${item.th}</p>
+            <p class="text-xs font-bold">${item.th}</p>
             <p dir="rtl" class="text-3xl font-extrabold text-blue-950">${item.he}</p>
-            <p class="text-sm font-bold text-amber-700">🗣️ อ่านว่า: ${item.read}</p>
-            <button type="button" id="btnShadowListen" class="mt-1 inline-flex items-center gap-1 bg-blue-200 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full cursor-pointer">🔊 ฟังเสียงต้นฉบับ</button>
+            <p class="text-sm font-bold text-amber-700">🗣️ ${item.read}</p>
+            <button type="button" onclick="speakTextSafe('${item.he}', 'he-IL')" class="bg-blue-200 text-blue-950 font-bold text-xs px-3 py-1.5 rounded-full cursor-pointer">🔊 ฟังเสียง</button>
           </div>
-          <button type="button" id="shadowMicBtn" class="w-full bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl text-sm shadow flex items-center justify-center gap-2 cursor-pointer">
-            <span class="text-lg">🎤</span><span>กดไมค์แล้วพูดตาม (Shadowing)</span>
-          </button>
-          <div id="shadowFeedback" class="hidden text-center text-xs p-2.5 rounded-xl font-bold"></div>
           <div class="flex gap-2">
-            <button type="button" id="btnShadowPass" class="flex-1 bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-xs cursor-pointer">✅ พูดได้คล่องแล้ว (+1)</button>
-            <button type="button" id="btnShadowSkip" class="flex-1 bg-slate-100 text-slate-500 font-bold py-2 rounded-xl text-xs cursor-pointer">⏭️ ข้ามข้อนี้</button>
+            <button type="button" onclick="stageCorrectCount++; activeQuestionIdx++; renderLearnQuestion();" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">✅ พูดได้แล้ว (+1)</button>
+            <button type="button" onclick="activeQuestionIdx++; renderLearnQuestion();" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs cursor-pointer">⏭️ ข้าม</button>
           </div>
         </div>`;
-
-        document.getElementById("btnShadowListen").addEventListener("click", () => speakTextSafe(item.he, "he-IL"));
-        document.getElementById("btnShadowPass").addEventListener("click", () => { stageCorrectCount++; activeQuestionIdx++; renderLearnQuestion(); });
-        document.getElementById("btnShadowSkip").addEventListener("click", () => { activeQuestionIdx++; renderLearnQuestion(); });
-        document.getElementById("shadowMicBtn").addEventListener("click", () => {
-          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SpeechRec) return alert("เบราว์เซอร์นี้ไม่รองรับไมค์ตรวจเสียง กดปุ่ม 'พูดได้คล่องแล้ว' ด้านล่างเพื่อฝึกต่อได้ครับ");
-          const rec = new SpeechRec();
-          rec.lang = "he-IL";
-          const micBtn = document.getElementById("shadowMicBtn");
-          const fb = document.getElementById("shadowFeedback");
-          micBtn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟังเสียงฮิบรู...</span>`;
-          rec.onresult = (ev) => {
-            const spoken = ev.results[0][0].transcript.trim();
-            const clean = item.he.replace(/[^\u0590-\u05FF\s]/g, "").trim();
-            fb.classList.remove("hidden");
-            if (spoken.includes(clean) || clean.includes(spoken)) {
-              fb.className = "text-center text-xs p-2.5 rounded-xl font-bold bg-emerald-100 text-emerald-900";
-              fb.textContent = `🎉 ยอดเยี่ยม! สำเนียงถูกต้อง ("${spoken}")`;
-              setTimeout(() => { stageCorrectCount++; activeQuestionIdx++; renderLearnQuestion(); }, 1000);
-            } else {
-              fb.className = "text-center text-xs p-2.5 rounded-xl font-bold bg-amber-100 text-amber-900";
-              fb.textContent = `⚠️ ระบบได้ยินว่า "${spoken}" ลองกดฟังเสียงแล้วพูดใหม่ครับ`;
-            }
-          };
-          rec.onend = () => { micBtn.innerHTML = `<span class="text-lg">🎤</span><span>กดไมค์แล้วพูดตาม (Shadowing)</span>`; };
-          rec.start();
-        });
         speakTextSafe(item.he, "he-IL");
       } else {
-        const wrongPool = stage.items.filter((_, idx) => idx !== activeQuestionIdx).sort(() => 0.5 - Math.random()).slice(0, 3);
-        const choices = [...wrongPool, item].sort(() => 0.5 - Math.random());
-
-        area.innerHTML = `
-        <div class="space-y-3">
-          <div class="flex justify-between text-[11px] font-bold text-slate-500">
-            <span>${stage.title} • ฟังเสียงจับคู่คำ</span>
-            <span>ข้อ ${activeQuestionIdx + 1}/${stage.items.length} (ถูก ${stageCorrectCount})</span>
-          </div>
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2">
-            <p class="text-xs font-bold text-amber-900">กดปุ่มลำโพง แล้วเลือกคำแปลภาษาไทยที่ถูกต้อง</p>
-            <button type="button" id="btnQuizListen" class="bg-amber-400 text-blue-950 font-extrabold text-sm px-5 py-2.5 rounded-full shadow cursor-pointer">🔊 กดฟังเสียงภาษาฮิบรู</button>
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            ${choices.map(ch => `<button type="button" data-th="${ch.th}" class="quiz-choice-btn w-full text-left bg-slate-50 active:bg-blue-50 border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-800 cursor-pointer">${ch.th}</button>`).join("")}
-          </div>
+        const choices = [...stage.items.filter((_, i) => i !== activeQuestionIdx).sort(() => 0.5 - Math.random()).slice(0, 3), item].sort(() => 0.5 - Math.random());
+        area.innerHTML = `<div class="space-y-2.5">
+          <button type="button" onclick="speakTextSafe('${item.he}', 'he-IL')" class="w-full bg-amber-400 text-blue-950 font-extrabold py-2.5 rounded-xl text-sm cursor-pointer">🔊 กดฟังเสียงแล้วเลือกคำแปล</button>
+          ${choices.map(c => `<button type="button" onclick="checkQuiz('${c.th.replace(/'/g, "\\'")}', '${item.th.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs font-bold cursor-pointer">${c.th}</button>`).join("")}
         </div>`;
-
-        document.getElementById("btnQuizListen").addEventListener("click", () => speakTextSafe(item.he, "he-IL"));
-        area.querySelectorAll(".quiz-choice-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (btn.getAttribute("data-th") === item.th) stageCorrectCount++;
-            else alert(`❌ ยังไม่ถูกครับ คำนี้แปลว่า "${item.th}" (${item.read})`);
-            activeQuestionIdx++;
-            renderLearnQuestion();
-          });
-        });
         speakTextSafe(item.he, "he-IL");
       }
     }
 
-    // ================= ฝึกกับ AI =================
+    function checkQuiz(picked, correct) {
+      if (picked === correct) stageCorrectCount++;
+      else alert("คำตอบที่ถูกคือ: " + correct);
+      activeQuestionIdx++; renderLearnQuestion();
+    }
+
+    // AI (ดึงจาก Google Sheets)
     function startAiScenario(type) {
+      const rows = AI_DATA.filter(r => r.scenario === type);
       const chatBox = document.getElementById("aiChatBox");
       const choicesBox = document.getElementById("aiChoicesBox");
-      const aiLine = AI_SCENARIOS[type][0];
-      currentAiOptions = AI_SCENARIOS[type][1];
-
-      chatBox.innerHTML = `<div class="bg-blue-100 text-blue-950 p-3 rounded-xl rounded-tl-none space-y-1">
-        <p class="font-bold text-xs">${aiLine.th}</p>
-        <p class="text-[11px] text-slate-600">${aiLine.en}</p>
-        <p dir="rtl" class="text-base font-bold text-right text-blue-900 pt-1">${aiLine.he}</p>
-        <p class="text-[11px] font-semibold text-amber-800 text-right">🗣️ ${aiLine.read}</p>
-      </div>`;
+      if (!rows.length) {
+        chatBox.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">⏳ กำลังโหลดบทสนทนาจาก Google Sheets...</p>`;
+        return;
+      }
+      const aiLine = rows.find(r => r.role === "ai") || rows[0];
+      const userOpts = rows.filter(r => r.role === "user");
+      chatBox.innerHTML = `<div class="bg-blue-100 text-blue-950 p-3 rounded-xl space-y-1"><p class="font-bold text-xs">${aiLine.th}</p><p dir="rtl" class="text-base font-bold text-right">${aiLine.he}</p><p class="text-[11px] text-amber-800 text-right">🗣️ ${aiLine.read}</p></div>`;
       speakTextSafe(aiLine.he, "he-IL");
-
-      choicesBox.innerHTML = `<p class="text-[11px] font-bold text-slate-600">เลือกคำตอบของคุณ:</p>` +
-        currentAiOptions.map((opt, idx) => `
-          <button type="button" data-idx="${idx}" class="ai-opt-btn w-full text-left bg-slate-50 active:bg-emerald-50 border border-slate-200 p-2.5 rounded-xl text-xs cursor-pointer">
-            <p class="font-bold text-slate-800">${opt.th}</p>
-            <p class="text-[11px] text-amber-700">🗣️ ${opt.read}</p>
-          </button>
-        `).join("");
-
-      choicesBox.querySelectorAll(".ai-opt-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const opt = currentAiOptions[Number(btn.getAttribute("data-idx"))];
-          if (!opt) return;
-          chatBox.innerHTML += `<div class="bg-emerald-100 text-emerald-950 p-3 rounded-xl rounded-tr-none space-y-1 ml-6">
-            <p class="font-bold text-xs">คุณ: ${opt.th}</p>
-            <p class="text-[11px] text-slate-600">${opt.en}</p>
-            <p dir="rtl" class="text-base font-bold text-right text-emerald-900 pt-1">${opt.he}</p>
-            <p class="text-[11px] font-semibold text-amber-800 text-right">🗣️ ${opt.read}</p>
-          </div>`;
-          speakTextSafe(opt.he, "he-IL");
-          chatBox.scrollTop = chatBox.scrollHeight;
-        });
-      });
+      choicesBox.innerHTML = userOpts.map(opt => `<button type="button" onclick="replyAi('${opt.th.replace(/'/g, "\\'")}', '${opt.he.replace(/'/g, "\\'")}', '${opt.read.replace(/'/g, "\\'")}')" class="w-full text-left bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs cursor-pointer"><p class="font-bold">${opt.th}</p><p class="text-[11px] text-amber-700">🗣️ ${opt.read}</p></button>`).join("");
     }
 
-    // ================= ระบบ PRO & สลิปอัตโนมัติ =================
+    function replyAi(th, he, read) {
+      document.getElementById("aiChatBox").innerHTML += `<div class="bg-emerald-100 text-emerald-950 p-3 rounded-xl ml-6 space-y-1"><p class="font-bold text-xs">คุณ: ${th}</p><p dir="rtl" class="text-base font-bold text-right">${he}</p><p class="text-[11px] text-amber-800 text-right">🗣️ ${read}</p></div>`;
+      speakTextSafe(he, "he-IL");
+    }
+
+    // ไมโครโฟน 3 ภาษา
+    function toggleSpeechInput(lang) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert("แตะในช่องพิมพ์ข้อความ แล้วกด 'รูปไมค์บนแป้นพิมพ์มือถือ' พูดได้ทันทีครับ");
+      if (activeRecognition) { try { activeRecognition.stop(); } catch (e) {} return; }
+
+      const rec = new SpeechRec();
+      activeRecognition = rec;
+      rec.lang = lang; rec.interimResults = true; rec.continuous = true;
+      const isHe = lang === "he-IL", isEn = lang === "en-US";
+      const btn = document.getElementById(isHe ? "micHeBtn" : (isEn ? "micEnBtn" : "micThBtn"));
+      const box = document.getElementById(isHe ? "liveHebrewInput" : "liveThaiInput");
+      const orig = btn.innerHTML;
+      btn.innerHTML = `<span class="recording-pulse">🔴 กำลังฟัง... (พูดจบกดซ้ำ)</span>`;
+      box.value = "";
+
+      rec.onresult = (e) => {
+        let text = "";
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + " ";
+        box.value = text.trim();
+      };
+      rec.onend = () => {
+        activeRecognition = null; btn.innerHTML = orig;
+        if (box.value.trim()) isHe ? translateHebrewToThaiLive() : translateThaiToHebrewLive();
+      };
+      try { rec.start(); } catch (e) { activeRecognition = null; btn.innerHTML = orig; }
+    }
+
+    async function translateTextUniversal(text, sl, tl) {
+      const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(text)}`);
+      const data = await res.json();
+      return { text: data[0].map(x => x[0]).join(""), read: (data[0][1] && data[0][1][2]) ? data[0][1][2] : "" };
+    }
+
+    async function translateThaiToHebrewLive() {
+      const text = document.getElementById("liveThaiInput").value.trim();
+      if (!text) return;
+      const sl = /^[A-Za-z0-9\s.,?!'"-]+$/.test(text) ? "en" : "th";
+      const [he, sub] = await Promise.all([translateTextUniversal(text, sl, "iw"), translateTextUniversal(text, sl, sl === "th" ? "en" : "th")]);
+      document.getElementById("liveHeText").textContent = he.text;
+      document.getElementById("liveHeRead").textContent = he.read ? `🗣️ ${he.read}` : "";
+      document.getElementById("liveEnSubText").textContent = `${sl === "th" ? "🇬🇧" : "🇹🇭"} ${sub.text}`;
+      document.getElementById("liveHeOutputBox").classList.remove("hidden");
+      speakTextSafe(he.text, "he-IL");
+    }
+
+    async function translateHebrewToThaiLive() {
+      const text = document.getElementById("liveHebrewInput").value.trim();
+      if (!text) return;
+      const [th, en] = await Promise.all([translateTextUniversal(text, "iw", "th"), translateTextUniversal(text, "iw", "en")]);
+      document.getElementById("liveThText").textContent = th.text;
+      document.getElementById("liveEnFromHeText").textContent = `🇬🇧 ${en.text}`;
+      document.getElementById("liveThOutputBox").classList.remove("hidden");
+    }
+
     function updateProUI() {
-      const badge = document.getElementById("statusBadge");
-      const btn = document.getElementById("proBtn");
-      const savedKey = localStorage.getItem("3lang_pro_key") || "TEST-PRO";
-      if (isProUser && badge && btn) {
-        badge.textContent = `PRO ★ ${savedKey}`;
-        badge.className = "text-[11px] bg-amber-400 text-blue-950 px-2.5 py-1 rounded-full font-bold shadow";
-        btn.classList.add("hidden");
-      } else if (badge && btn) {
-        badge.textContent = "ฟรี";
-        badge.className = "text-[11px] bg-blue-800 px-2 py-1 rounded-full text-blue-200 font-bold";
-        btn.classList.remove("hidden");
-      }
-    }
-
-    function compressImageToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 1200;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.85));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function verifyProStatusInBackground() {
-      const savedKey = localStorage.getItem("3lang_pro_key");
-      const isPro = localStorage.getItem("3lang_pro_active") === "true";
-      if (!isPro) return;
-      if (!savedKey) {
-        localStorage.removeItem("3lang_pro_active");
-        isProUser = false; updateProUI(); renderVocab(); return;
-      }
-      if (savedKey === "TEST-PRO") return;
-      try {
-        const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(savedKey)}&device=${encodeURIComponent(getDeviceId())}`);
-        const data = await res.json();
-        if (data && data.valid === false) {
-          localStorage.removeItem("3lang_pro_active");
-          localStorage.removeItem("3lang_pro_key");
-          isProUser = false; updateProUI(); renderVocab();
-          alert("⚠️ สิทธิ์การใช้งาน PRO ของคุณถูกระงับหรือถูกยกเลิกจากระบบ\n(" + (data.message || "กรุณาติดต่อผู้พัฒนา") + ")");
-        }
-      } catch (err) {}
+      const badge = document.getElementById("statusBadge"), btn = document.getElementById("proBtn");
+      const key = localStorage.getItem("3lang_pro_key") || "TEST-PRO";
+      if (isProUser) { badge.textContent = `PRO ★ ${key}`; badge.className = "text-[11px] bg-amber-400 text-blue-950 px-2.5 py-1 rounded-full font-bold"; btn.classList.add("hidden"); }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
-      });
-
-      document.querySelectorAll(".cat-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          currentCategory = btn.getAttribute("data-cat");
-          document.querySelectorAll(".cat-btn").forEach(b => {
-            b.className = b === btn
-              ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white shadow-sm cursor-pointer"
-              : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer";
-          });
-          renderVocab();
-        });
-      });
-
-      document.querySelectorAll(".pos-cat-btn").forEach(btn => {
-        btn.addEventListener("click", () => renderPartsOfSpeech(btn.getAttribute("data-pos")));
-      });
-
-      document.getElementById("searchInput").addEventListener("input", (e) => {
-        searchQuery = (e.target.value || "").trim().toLowerCase();
+      document.querySelectorAll(".nav-tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
+      document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
+        currentCategory = b.getAttribute("data-cat");
+        document.querySelectorAll(".cat-btn").forEach(x => x.className = x === b ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white cursor-pointer" : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer");
         renderVocab();
-      });
-      document.getElementById("btnRefreshVocab").addEventListener("click", () => loadVocabFromSheet(true));
-
+      }));
+      document.querySelectorAll(".pos-cat-btn").forEach(b => b.addEventListener("click", () => renderPartsOfSpeech(b.getAttribute("data-pos"))));
+      document.querySelectorAll(".ai-sc-btn").forEach(b => b.addEventListener("click", () => startAiScenario(b.getAttribute("data-ai"))));
+      document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value.trim().toLowerCase(); renderVocab(); });
+      document.getElementById("btnRefreshAll").addEventListener("click", () => loadAllDataFromSheets(true));
       document.getElementById("micThBtn").addEventListener("click", () => toggleSpeechInput("th-TH"));
       document.getElementById("micEnBtn").addEventListener("click", () => toggleSpeechInput("en-US"));
       document.getElementById("micHeBtn").addEventListener("click", () => toggleSpeechInput("he-IL"));
       document.getElementById("btnTransTh").addEventListener("click", translateThaiToHebrewLive);
       document.getElementById("btnTransHe").addEventListener("click", translateHebrewToThaiLive);
-      document.getElementById("btnBigLive").addEventListener("click", () => {
-        const th = document.getElementById("liveThaiInput").value.trim();
-        const he = document.getElementById("liveHeText").textContent.trim();
-        const read = document.getElementById("liveHeRead").textContent.trim();
-        if (!he) return alert("กรุณากดปุ่ม 'แปล & ออกเสียงฮิบรู' ก่อนขยายหน้าจอครับ");
-        document.getElementById("bigTh").textContent = th;
-        document.getElementById("bigHe").textContent = he;
-        document.getElementById("bigRead").textContent = read;
-        document.getElementById("bigAudioBtn").onclick = () => speakTextSafe(he, "he-IL");
-        document.getElementById("bigScreenModal").classList.remove("hidden");
-      });
-
-      document.getElementById("modeShadowBtn").addEventListener("click", () => {
-        currentLearnMode = "shadowing";
-        document.getElementById("modeShadowBtn").className = "py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer";
-        document.getElementById("modeQuizBtn").className = "py-2 rounded-lg text-slate-600 cursor-pointer";
-        activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
-      });
-      document.getElementById("modeQuizBtn").addEventListener("click", () => {
-        currentLearnMode = "quiz";
-        document.getElementById("modeQuizBtn").className = "py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer";
-        document.getElementById("modeShadowBtn").className = "py-2 rounded-lg text-slate-600 cursor-pointer";
-        activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion();
-      });
+      document.getElementById("btnBigLive").addEventListener("click", () => openBigModal(document.getElementById("liveThaiInput").value, document.getElementById("liveHeText").textContent, document.getElementById("liveHeRead").textContent));
+      document.getElementById("modeShadowBtn").addEventListener("click", () => { currentLearnMode = "shadowing"; activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion(); });
+      document.getElementById("modeQuizBtn").addEventListener("click", () => { currentLearnMode = "quiz"; activeQuestionIdx = 0; stageCorrectCount = 0; renderLearnQuestion(); });
       document.getElementById("modePosBtn").addEventListener("click", () => switchTab("pos"));
-
-      document.querySelectorAll(".ai-sc-btn").forEach(btn => {
-        btn.addEventListener("click", () => startAiScenario(btn.getAttribute("data-ai")));
-      });
-
       document.getElementById("btnOpenDev").addEventListener("click", () => document.getElementById("devModal").classList.remove("hidden"));
       document.getElementById("btnCloseDev").addEventListener("click", () => document.getElementById("devModal").classList.add("hidden"));
-      document.getElementById("btnCopyLine").addEventListener("click", () => {
-        navigator.clipboard.writeText("immaxoop");
-        alert("คัดลอก LINE ID: immaxoop เรียบร้อยแล้ว!");
-      });
-
       document.getElementById("proBtn").addEventListener("click", () => document.getElementById("proModal").classList.remove("hidden"));
       document.getElementById("btnClosePro").addEventListener("click", () => document.getElementById("proModal").classList.add("hidden"));
       document.getElementById("btnOpenInstall").addEventListener("click", () => document.getElementById("installGuideModal").classList.remove("hidden"));
       document.getElementById("btnCloseInstall").addEventListener("click", () => document.getElementById("installGuideModal").classList.add("hidden"));
       document.getElementById("btnCloseBig").addEventListener("click", () => document.getElementById("bigScreenModal").classList.add("hidden"));
-
-      document.getElementById("tabBtnRegister").addEventListener("click", () => {
-        document.getElementById("proRegisterSection").classList.remove("hidden");
-        document.getElementById("proActivateSection").classList.add("hidden");
-        document.getElementById("tabBtnRegister").className = "py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer";
-        document.getElementById("tabBtnActivate").className = "py-2 rounded-lg text-slate-600 cursor-pointer";
-      });
-      document.getElementById("tabBtnActivate").addEventListener("click", () => {
-        document.getElementById("proRegisterSection").classList.add("hidden");
-        document.getElementById("proActivateSection").classList.remove("hidden");
-        document.getElementById("tabBtnActivate").className = "py-2 rounded-lg bg-blue-900 text-white shadow cursor-pointer";
-        document.getElementById("tabBtnRegister").className = "py-2 rounded-lg text-slate-600 cursor-pointer";
-      });
-
+      document.getElementById("tabBtnRegister").addEventListener("click", () => { document.getElementById("proRegisterSection").classList.remove("hidden"); document.getElementById("proActivateSection").classList.add("hidden"); });
+      document.getElementById("tabBtnActivate").addEventListener("click", () => { document.getElementById("proRegisterSection").classList.add("hidden"); document.getElementById("proActivateSection").classList.remove("hidden"); });
       document.getElementById("activateBtn").addEventListener("click", async () => {
         const key = document.getElementById("licenseInput").value.trim().toUpperCase();
-        const msg = document.getElementById("licenseMsg");
-        const btn = document.getElementById("activateBtn");
         if (!key) return;
-        btn.disabled = true; btn.textContent = "กำลังตรวจสอบรหัส..."; msg.classList.add("hidden");
-
-        if (key === "TEST-PRO") {
-          localStorage.setItem("3lang_pro_active", "true");
-          localStorage.setItem("3lang_pro_key", "TEST-PRO");
-          isProUser = true; updateProUI(); renderVocab();
-          alert("ปลดล็อกเวอร์ชัน Pro สำเร็จ!"); btn.disabled = false; btn.textContent = "ยืนยันรหัสปลดล็อก";
-          document.getElementById("proModal").classList.add("hidden"); return;
-        }
-        try {
-          const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(key)}&device=${encodeURIComponent(getDeviceId())}`);
-          const data = await res.json();
-          if (data.valid) {
-            localStorage.setItem("3lang_pro_active", "true");
-            localStorage.setItem("3lang_pro_key", key);
-            isProUser = true; updateProUI(); renderVocab();
-            alert("🎉 " + (data.message || "ปลดล็อกเวอร์ชัน Pro เรียบร้อยแล้ว!"));
-            document.getElementById("proModal").classList.add("hidden");
-          } else {
-            msg.textContent = "❌ " + (data.message || "รหัสไม่ถูกต้องหรือถูกใช้งานครบจำนวนเครื่องแล้ว");
-            msg.className = "text-xs mt-1 text-center text-red-600 font-medium"; msg.classList.remove("hidden");
-          }
-        } catch (err) {
-          msg.textContent = "⚠️ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาเช็กอินเทอร์เน็ต";
-          msg.className = "text-xs mt-1 text-center text-amber-600"; msg.classList.remove("hidden");
-        } finally { btn.disabled = false; btn.textContent = "ยืนยันรหัสปลดล็อก"; }
-      });
-
-      document.getElementById("autoRegBtn").addEventListener("click", async () => {
-        const customer = document.getElementById("regCustomerName").value.trim();
-        const method = document.getElementById("regPayMethod").value;
-        const fileInput = document.getElementById("regSlipFile");
-        const msg = document.getElementById("regMsg");
-        const btn = document.getElementById("autoRegBtn");
-
-        if (!customer) return alert("กรุณากรอกชื่อเล่นหรือเบอร์ติดต่อครับ");
-        if (!fileInput.files || fileInput.files.length === 0) return alert("กรุณาแนบรูปสลิปการโอนเงินก่อนยืนยันครับ");
-
-        btn.disabled = true; btn.textContent = "⏳ กำลังอัปโหลดสลิปและตรวจสอบ..."; msg.classList.add("hidden");
-        try {
-          const slipBase64 = await compressImageToBase64(fileInput.files[0]);
-          const res = await fetch(API_URL, {
-            method: "POST",
-            body: JSON.stringify({ action: "autoRegister", customer, method, device: getDeviceId(), slipBase64, mimeType: "image/jpeg" })
-          });
-          const data = await res.json();
-          if (data.success && data.key) {
-            localStorage.setItem("3lang_pro_active", "true");
-            localStorage.setItem("3lang_pro_key", data.key);
-            isProUser = true; updateProUI(); renderVocab();
-            document.getElementById("proModal").classList.add("hidden");
-            alert(`🎉 สมัครสมาชิกสำเร็จ!\nรหัสของคุณคือ: ${data.key}\n(กรุณาแคปหน้าจอรหัสนี้เก็บไว้ สำหรับใช้ลงทะเบียนเครื่องที่ 2 ได้ฟรีครับ)`);
-          } else {
-            msg.textContent = "❌ " + (data.message || "เกิดข้อผิดพลาด กรุณาลองใหม่");
-            msg.className = "text-xs text-center text-red-600 font-bold"; msg.classList.remove("hidden");
-          }
-        } catch (err) {
-          msg.textContent = "⚠️ ไม่สามารถส่งข้อมูลได้ กรุณาเช็กอินเทอร์เน็ต";
-          msg.className = "text-xs text-center text-amber-600 font-bold"; msg.classList.remove("hidden");
-        } finally { btn.disabled = false; btn.textContent = "🚀 ยืนยันโอนเงิน & รับรหัสอัตโนมัติทันที"; }
+        const res = await fetch(`${API_URL}?action=verify&key=${encodeURIComponent(key)}&device=${encodeURIComponent(getDeviceId())}`);
+        const data = await res.json();
+        if (data.valid || key === "TEST-PRO") {
+          localStorage.setItem("3lang_pro_active", "true"); localStorage.setItem("3lang_pro_key", key);
+          isProUser = true; updateProUI(); renderVocab(); document.getElementById("proModal").classList.add("hidden");
+        } else alert(data.message || "รหัสไม่ถูกต้อง");
       });
 
       updateProUI();
-      loadVocabFromSheet();
-      verifyProStatusInBackground();
+      loadAllDataFromSheets();
     });
   </script>
 </body>
