@@ -2555,8 +2555,18 @@
 })();
 </script>
 <!-- ==================== 🛡️ REAL-TIME LICENSE REVOCATION CHECK ==================== -->
+<!-- ==================== 🛡️ REAL-TIME LICENSE REVOCATION CHECK V2 ==================== -->
 <script>
-(function enforceServerLicenseCheck() {
+(function enforceServerLicenseCheckV2() {
+  function revokeLocalProNow(key, reason) {
+    localStorage.removeItem("3lang_pro_active");
+    localStorage.removeItem("3lang_pro_key");
+    localStorage.removeItem("hebrew_pro_unlocked");
+    localStorage.removeItem("hebrew_sub_129_state");
+    alert("⚠️ สิทธิ์การใช้งานรหัส " + key + " " + (reason || "ถูกระงับหรือหมดอายุในฐานข้อมูล") + "\nระบบจะปรับกลับเป็นเวอร์ชันฟรีครับ");
+    location.reload();
+  }
+
   async function verifyActiveKeyWithSheets() {
     const isPro = localStorage.getItem("3lang_pro_active") === "true" || localStorage.getItem("hebrew_pro_unlocked") === "true";
     if (!isPro) return;
@@ -2569,25 +2579,35 @@
     const apiUrl = typeof API_URL !== "undefined" ? API_URL : "https://script.google.com/macros/s/AKfycbyeda1O1hCLvK_DFquHPeHlNN5AtlySaam-28w4bpzEtuQZ_GuzpZe6ZH7T4BL3pu4M/exec";
 
     try {
-      const res = await fetch(`${apiUrl}?action=verify&key=${encodeURIComponent(savedKey)}&device=${encodeURIComponent(deviceId)}&_t=${Date.now()}`);
+      // 1. ตรวจสอบผ่าน GET (?action=verify)
+      const res = await fetch(`${apiUrl}?action=verify&key=${encodeURIComponent(savedKey)}&device=${encodeURIComponent(deviceId)}&_t=${Date.now()}`, { cache: "no-store" });
       const data = await res.json();
-
       if (data && data.valid === false) {
-        localStorage.removeItem("3lang_pro_active");
-        localStorage.removeItem("3lang_pro_key");
-        localStorage.removeItem("hebrew_pro_unlocked");
-        localStorage.removeItem("hebrew_sub_129_state");
-        alert("⚠️ สิทธิ์การใช้งานรหัส " + savedKey + " ถูกระงับหรือหมดอายุในฐานข้อมูล ระบบจะปรับกลับเป็นเวอร์ชันฟรีครับ");
-        location.reload();
+        revokeLocalProNow(savedKey, data.message);
+        return;
+      }
+
+      // 2. ตรวจสอบซ้ำผ่าน POST (กรณีใช้ระบบเช็กแบบ verifyLicense)
+      const resPost = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifyLicense", payload: { licenseKey: savedKey, deviceId: deviceId, checkOnly: true } })
+      });
+      const dataPost = await resPost.json();
+      if (dataPost && dataPost.ok === false && String(dataPost.message || "").match(/ระงับ|Suspended|หมดอายุ|ไม่พบ/i)) {
+        revokeLocalProNow(savedKey, dataPost.message);
       }
     } catch (e) {}
   }
 
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(verifyActiveKeyWithSheets, 800);
+  // รันทันทีที่โหลดสคริปต์ และเช็กซ้ำทุกครั้งที่กลับมาเปิดหน้าแอป
+  verifyActiveKeyWithSheets();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") verifyActiveKeyWithSheets();
   });
 })();
 </script>
+
 
 </body>
 </html>
