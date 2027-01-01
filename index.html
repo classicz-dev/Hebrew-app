@@ -1886,6 +1886,268 @@
 })();
 </script>
 
+  <!-- ==================== 💳 MONTHLY SUBSCRIPTION 129 THB/MONTH MODULE ==================== -->
+<style>
+  .sub-modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+    z-index: 10000; display: none; align-items: center; justify-content: center;
+    padding: 12px; backdrop-filter: blur(4px);
+  }
+  .sub-card {
+    background: #ffffff; width: 100%; max-width: 440px; max-height: 92vh;
+    border-radius: 22px; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    padding: 18px; color: #1e293b; font-family: inherit;
+  }
+  .sub-price-box {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    border: 2px solid #facc15; position: relative;
+  }
+  .sub-badge-hot {
+    position: absolute; top: -10px; right: 14px;
+    background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+    padding: 2px 10px; border-radius: 99px;
+  }
+  .sub-input {
+    width: 100%; box-sizing: border-box; padding: 11px 12px;
+    border: 2px solid #cbd5e1; border-radius: 12px; font-size: 14px;
+    margin-bottom: 8px; font-weight: 600;
+  }
+  .sub-btn-primary {
+    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22,163,74,0.35);
+  }
+</style>
+
+<div id="hebrewSubModal" class="sub-modal-overlay">
+  <div class="sub-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:17px; color:#1e3a8a;">💳 สมัคร / เติมเงินรายเดือน PRO</h3>
+      <button onclick="closeSubModal()" style="border:none; background:#e2e8f0; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <!-- สถานะสมาชิกปัจจุบัน -->
+    <div id="subStatusBanner" style="background:#f1f5f9; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:13px; border:1px solid #cbd5e1;">
+      สถานะปัจจุบัน: <b>บัญชีทดลองฟรี (FREE)</b>
+    </div>
+
+    <!-- กล่องแพ็กเกจ 129 บาท / เดือน -->
+    <div class="sub-price-box">
+      <span class="sub-badge-hot">คุ้มสุด! เฉลี่ยวันละ 4 บาท</span>
+      <div style="font-size:13px; color:#fde047; font-weight:700;">แพ็กเกจ PRO เต็มรูปแบบ (30 วัน)</div>
+      <div style="display:flex; align-items:baseline; gap:6px; margin:4px 0 8px;">
+        <span style="font-size:32px; font-weight:900; color:#fff;">129</span>
+        <span style="font-size:15px; font-weight:700; color:#cbd5e1;">บาท / เดือน (30 วัน)</span>
+      </div>
+      <ul style="margin:0; padding-left:18px; font-size:12.5px; line-height:1.6; color:#e2e8f0;">
+        <li>ปลดล็อกคลังศัพท์เฉพาะทาง & ประโยคหน้างานครบ <b>6,095+ คำ</b></li>
+        <li>ปลดล็อกบทสนทนา AI ครบทั้ง <b>6 สถานการณ์จริง</b> (โรงงาน/สวน/หมอ/วีซ่า)</li>
+        <li>ปลดล็อกบทเรียน 10 ด่าน + รากศัพท์ 3 ตัว (Shoresh) ครบทุกหมวด</li>
+        <li>เล่นเกมสะสม XP ไต่แรงค์ 1–10 และทำภารกิจ Daily Quest ไม่จำกัด</li>
+      </ul>
+    </div>
+
+    <!-- ขั้นตอนที่ 1: โอนเงิน 129 บาท -->
+    <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:14px; padding:12px; margin-bottom:12px; font-size:12.5px;">
+      <div style="font-weight:800; color:#92400e; margin-bottom:4px;">📌 ขั้นตอนที่ 1: ชำระค่าบริการ 129 บาท</div>
+      <div style="color:#451a03; line-height:1.5;">
+        โอนเงิน <b>129.00 บาท</b> เพื่อรับรหัสเปิดใช้งาน 30 วัน (<code>PRO30-XXXXXX</code>)<br>
+        • <b>พร้อมเพย์ / ธนาคาร:</b> <span id="subBankAcc" style="font-weight:800; color:#1d4ed8;">ติดต่อแอดมินรับ QR / เลขบัญชี</span>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button onclick="requestSubSlipChat()" style="flex:1; padding:8px; border:none; border-radius:10px; background:#06c755; color:#fff; font-weight:800; font-size:12px; cursor:pointer;">💬 แจ้งโอนเงิน / ขอรับรหัส 129฿</button>
+      </div>
+    </div>
+
+    <!-- ขั้นตอนที่ 2: กรอกรหัสเปิดใช้งาน 30 วัน -->
+    <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:12px;">
+      <div style="font-weight:800; color:#1e3a8a; font-size:13px; margin-bottom:6px;">🔑 ขั้นตอนที่ 2: กรอกรหัสเปิดใช้งาน / ต่ออายุ 30 วัน</div>
+      <input id="subKeyInput" class="sub-input" type="text" placeholder="กรอกรหัส เช่น PRO30-XXXXXX" style="text-transform:uppercase;">
+      <input id="subNameInput" class="sub-input" type="text" placeholder="ชื่อ-ชื่อเล่นของคุณ (เช่น ช่างแม็ก)">
+      <input id="subJobInput" class="sub-input" type="text" placeholder="สายงานในอิสราเอล (เช่น งานป้าย, เกษตร, ก่อสร้าง)">
+      <button id="subActivateBtn" onclick="activateMonthly129()" class="sub-btn-primary">✅ ยืนยันเปิดใช้งาน 30 วัน (129 บาท)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initMonthlySubscription129() {
+  const SUB_STORAGE_KEY = "hebrew_sub_129_state";
+
+  function getDeviceId() {
+    let did = localStorage.getItem("hebrew_device_uid");
+    if (!did) {
+      did = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      localStorage.setItem("hebrew_device_uid", did);
+    }
+    return did;
+  }
+
+  function detectGasUrl() {
+    if (window.GAS_URL || window.API_URL || window.SCRIPT_URL) {
+      return window.GAS_URL || window.API_URL || window.SCRIPT_URL;
+    }
+    const m = document.documentElement.innerHTML.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+    return m ? m[0] : "";
+  }
+
+  // ตรวจสอบสถานะวันหมดอายุทุกครั้งที่เปิดแอป
+  function checkSubscriptionValidity() {
+    const sub = JSON.parse(localStorage.getItem(SUB_STORAGE_KEY) || "null");
+    if (!sub || !sub.expiresAtMs) return { active: false, daysLeft: 0 };
+
+    const now = Date.now();
+    if (now > sub.expiresAtMs) {
+      // หมดอายุแล้ว -> ปรับสถานะกลับเป็น FREE อัตโนมัติ
+      sub.active = false;
+      localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify(sub));
+      localStorage.removeItem("hebrew_pro_unlocked");
+      return { active: false, expired: true, daysLeft: 0, expiresDisplay: sub.expiresDisplay };
+    }
+
+    const daysLeft = Math.max(1, Math.ceil((sub.expiresAtMs - now) / (24 * 60 * 60 * 1000)));
+    localStorage.setItem("hebrew_pro_unlocked", "true");
+    return { active: true, daysLeft: daysLeft, expiresDisplay: sub.expiresDisplay, planType: sub.planType };
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const status = checkSubscriptionValidity();
+    const navContainer = document.querySelector(".tab-bar, .nav-tabs, nav, .menu-grid") || document.body;
+
+    const btn = document.createElement("button");
+    btn.id = "gmSubNavBtn";
+    if (status.active) {
+      btn.innerHTML = status.planType === "LIFETIME" ? "👑 PRO ถาวร" : `💳 PRO (เหลือ ${status.daysLeft} วัน)`;
+      btn.style.cssText = "background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; border:none; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; margin:6px; box-shadow:0 4px 12px rgba(22,163,74,0.3);";
+    } else {
+      btn.innerHTML = status.expired ? "⚠️ หมดอายุ • ต่อ 129฿" : "💳 สมัคร PRO 129฿/ด.";
+      btn.style.cssText = "background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none; padding:10px 14px; border-radius:12px; font-weight:800; cursor:pointer; margin:6px; box-shadow:0 4px 12px rgba(220,38,38,0.35);";
+    }
+    btn.onclick = openSubModal;
+    navContainer.appendChild(btn);
+
+    if (status.expired) {
+      setTimeout(() => {
+        alert("⚠️ แพ็กเกจรายเดือน PRO (129 บาท) ของคุณครบกำหนด 30 วันแล้ว\nสามารถกดปุ่ม '⚠️ หมดอายุ • ต่อ 129฿' เพื่อต่ออายุใช้งานต่อได้ทันทีครับ");
+      }, 1200);
+    }
+  });
+
+  window.openSubModal = function() {
+    document.getElementById("hebrewSubModal").style.display = "flex";
+    const status = checkSubscriptionValidity();
+    const banner = document.getElementById("subStatusBanner");
+    const prof = JSON.parse(localStorage.getItem("hebrew_user_profile") || "{}");
+
+    if (prof.name) document.getElementById("subNameInput").value = prof.name;
+    if (prof.job) document.getElementById("subJobInput").value = prof.job;
+
+    if (status.active) {
+      banner.style.background = "#dcfce7";
+      banner.style.borderColor = "#16a34a";
+      banner.style.color = "#14532d";
+      banner.innerHTML = status.planType === "LIFETIME"
+        ? "✅ สถานะ: <b>สมาชิก PRO ถาวร (ใช้งานได้ตลอดชีพ)</b>"
+        : `✅ สถานะ: <b>สมาชิก PRO รายเดือน (เหลืออีก ${status.daysLeft} วัน)</b><br><small>หมดอายุวันที่: ${status.expiresDisplay} (หากเติมรหัสใหม่ระบบจะบวกเพิ่มให้อีก +30 วันทันที)</small>`;
+    } else if (status.expired) {
+      banner.style.background = "#fee2e2";
+      banner.style.borderColor = "#ef4444";
+      banner.style.color = "#7f1d1d";
+      banner.innerHTML = `⚠️ สถานะ: <b>แพ็กเกจรายเดือนหมดอายุแล้ว</b> (เมื่อวันที่ ${status.expiresDisplay})<br><small>กรุณาต่ออายุ 129 บาท เพื่อปลดล็อกฟีเจอร์ PRO ทั้งหมดอีกครั้ง</small>`;
+    } else {
+      banner.innerHTML = `สถานะปัจจุบัน: <b>บัญชีทดลองฟรี (FREE)</b> — อัปเกรดเพียง <b>129 บาท/เดือน</b>`;
+    }
+  };
+
+  window.closeSubModal = function() {
+    document.getElementById("hebrewSubModal").style.display = "none";
+  };
+
+  window.requestSubSlipChat = function() {
+    const did = getDeviceId();
+    const msg = `สวัสดีครับแอดมิน ต้องการสมัคร/ต่ออายุแพ็กเกจรายเดือน Hebrew-app (129 บาท / 30 วัน)\nรหัสเครื่อง: ${did}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(msg);
+    alert("คัดลอกข้อความแจ้งสมัครแพ็กเกจ 129 บาท/เดือน เรียบร้อยแล้ว!\nนำไปวางส่งให้แอดมินทาง LINE / WhatsApp พร้อมสลิปโอนเงินเพื่อรับรหัส PRO30-XXXXXX ได้เลยครับ");
+  };
+
+  window.activateMonthly129 = function() {
+    const key = document.getElementById("subKeyInput").value.trim().toUpperCase();
+    const name = document.getElementById("subNameInput").value.trim();
+    const job = document.getElementById("subJobInput").value.trim();
+
+    if (!key) {
+      alert("กรุณากรอกรหัสเปิดใช้งาน (เช่น PRO30-XXXXXX) ครับ");
+      return;
+    }
+
+    const btn = document.getElementById("subActivateBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ กำลังตรวจสอบรหัสกับฐานข้อมูล...";
+
+    const oldSub = JSON.parse(localStorage.getItem(SUB_STORAGE_KEY) || "null");
+    const payload = {
+      licenseKey: key,
+      deviceId: getDeviceId(),
+      name: name,
+      job: job,
+      currentExpiryMs: (oldSub && oldSub.expiresAtMs) ? oldSub.expiresAtMs : 0
+    };
+
+    const handleSuccess = (res) => {
+      btn.disabled = false;
+      btn.textContent = "✅ ยืนยันเปิดใช้งาน 30 วัน (129 บาท)";
+      if (!res || !res.ok) {
+        alert("❌ " + ((res && res.message) || "รหัสไม่ถูกต้องหรือถูกใช้งานไปแล้ว"));
+        return;
+      }
+
+      // บันทึกวันหมดอายุลงเครื่องและปลดล็อก PRO ทันที
+      localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify({
+        active: true,
+        licenseKey: res.subscription.licenseKey,
+        planType: res.subscription.planType,
+        expiresAtMs: res.subscription.expiresAtMs,
+        expiresDisplay: res.subscription.expiresDisplay
+      }));
+      localStorage.setItem("hebrew_pro_unlocked", "true");
+
+      if (res.profile && (res.profile.name || res.profile.job)) {
+        const oldProf = JSON.parse(localStorage.getItem("hebrew_user_profile") || "{}");
+        localStorage.setItem("hebrew_user_profile", JSON.stringify({
+          ...oldProf,
+          licenseKey: res.profile.licenseKey,
+          name: res.profile.name || oldProf.name,
+          job: res.profile.job || oldProf.job
+        }));
+      }
+
+      alert("🎉 " + res.message);
+      location.reload();
+    };
+
+    const gasUrl = detectGasUrl();
+    if (gasUrl) {
+      fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifyLicense", payload: payload })
+      })
+      .then(r => r.json())
+      .then(handleSuccess)
+      .catch(() => {
+        btn.disabled = false;
+        btn.textContent = "✅ ยืนยันเปิดใช้งาน 30 วัน (129 บาท)";
+        alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ครับ");
+      });
+    } else if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(handleSuccess).verifyAndActivateLicense(payload);
+    }
+  };
+})();
+</script>
+
   
 </body>
 </html>
