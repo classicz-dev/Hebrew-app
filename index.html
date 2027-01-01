@@ -2499,47 +2499,47 @@
   }
 })();
 </script>
-  <script>
+
+<script>
 (function restoreLifetimeProOption() {
   function injectLifetimeBox() {
-    const modal = document.getElementById("sub129Modal");
+    const modal = document.getElementById("hebrewSubModal");
     if (!modal || document.getElementById("lifetimeProCardInjected")) return;
 
-    // หากล่องขั้นตอนที่ 1 เพื่อแทรกแพ็กเกจถาวรไว้คู่กับราย 30 วัน
-    const targetCard = modal.querySelector(".bg-amber-50, [style*='ขั้นตอนที่ 1']") || modal.querySelector("button")?.parentElement;
-    if (!targetCard) return;
+    const priceBox = modal.querySelector(".sub-price-box");
+    if (!priceBox) return;
 
     const lifeBox = document.createElement("div");
     lifeBox.id = "lifetimeProCardInjected";
-    lifeBox.style.cssText = "background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff; border:2px solid #f59e0b; border-radius:16px; padding:14px; margin:12px 0; position:relative;";
+    lifeBox.style.cssText = "background:linear-gradient(135deg,#1e1b4b,#312e81); color:#fff; border:2px solid #facc15; border-radius:16px; padding:14px; margin-bottom:14px; position:relative;";
     lifeBox.innerHTML = `
-      <span style="position:absolute; top:-10px; right:12px; background:#f59e0b; color:#0f172a; font-size:10px; font-weight:800; padding:2px 10px; border-radius:99px;">👑 จ่ายครั้งเดียว ใช้ได้ตลอดชีพ</span>
-      <div style="font-size:13px; font-weight:800; color:#fbbf24;">แพ็กเกจ PRO ถาวร (LIFETIME)</div>
-      <div style="font-size:22px; font-weight:900; margin:4px 0;">299 <span style="font-size:12px; font-weight:600;">บาท / ถาวร (ไม่มีหมดอายุ)</span></div>
-      <div style="font-size:11.5px; color:#cbd5e1; line-height:1.5; margin-bottom:10px;">
+      <span style="position:absolute; top:-10px; right:14px; background:#facc15; color:#0f172a; font-size:11px; font-weight:800; padding:2px 10px; border-radius:99px;">👑 จ่ายครั้งเดียว ตลอดชีพ</span>
+      <div style="font-size:13px; font-weight:800; color:#fde047;">แพ็กเกจ PRO ถาวร (LIFETIME)</div>
+      <div style="font-size:24px; font-weight:900; margin:4px 0 6px;">299 <span style="font-size:13px; font-weight:600; color:#cbd5e1;">บาท / 35 ₪ (ไม่มีวันหมดอายุ)</span></div>
+      <div style="font-size:12px; color:#e2e8f0; line-height:1.5; margin-bottom:10px;">
         ✅ ปลดล็อกทุกฟีเจอร์ถาวร 100% ไม่ต้องต่ออายุรายเดือน<br>
-        ✅ ได้รับรหัสชุดถาวร (เช่น <b style="color:#fde047;">PRO-LIFE-XXXX</b> หรือรหัสผู้พัฒนา)
+        ✅ แนบสลิปรับรหัสอัตโนมัติ (<code>HB-XXXX-PRO</code>) หรือกรอกรหัสถาวรด้านล่างได้ทันที
       </div>
-      <button type="button" onclick="window.open('https://line.me/ti/p/~classicz','_blank')" style="width:100%; padding:10px; border:none; border-radius:12px; background:#f59e0b; color:#0f172a; font-weight:800; font-size:13px; cursor:pointer;">
-        👑 แจ้งรับสิทธิ์ / ขอรับรหัส PRO ถาวร (299฿)
+      <button type="button" onclick="closeSubModal(); document.getElementById('proModal').classList.remove('hidden');" style="width:100%; padding:10px; border:none; border-radius:12px; background:#facc15; color:#0f172a; font-weight:800; font-size:13px; cursor:pointer;">
+        👑 สมัคร PRO ถาวร (แนบสลิป & รับรหัสอัตโนมัติ)
       </button>
     `;
-    targetCard.parentNode.insertBefore(lifeBox, targetCard);
+    priceBox.insertAdjacentElement("afterend", lifeBox);
 
-    // อัปเกรดปุ่มยืนยันรหัสให้รองรับทั้งรหัสราย 30 วัน และรหัส PRO ถาวร
-    const confirmBtn = Array.from(modal.querySelectorAll("button")).find(b => b.textContent.includes("ยืนยันเปิดใช้งาน"));
+    const confirmBtn = document.getElementById("subActivateBtn");
     if (confirmBtn && !confirmBtn.dataset.lifeHooked) {
       confirmBtn.dataset.lifeHooked = "1";
       const origClick = confirmBtn.onclick;
       confirmBtn.onclick = function(e) {
-        const inp = modal.querySelector("input");
-        const code = (inp ? inp.value : "").trim().toUpperCase();
-        if (code.includes("LIFE") || code.includes("PRO-PERM") || code === "HB-1111-PRO") {
+        const code = (document.getElementById("subKeyInput")?.value || "").trim().toUpperCase();
+        if (code.includes("LIFE") || code.includes("PRO-PERM") || code.startsWith("HB-") || code === "TEST-PRO") {
           localStorage.setItem("3lang_pro_active", "true");
+          localStorage.setItem("3lang_pro_key", code);
+          localStorage.setItem("hebrew_pro_unlocked", "true");
           const sub = JSON.parse(localStorage.getItem("hebrew_sub_129_state") || "{}");
           sub.active = true;
           sub.planType = "LIFETIME";
-          sub.code = code;
+          sub.licenseKey = code;
           sub.expiresDisplay = "ถาวร (LIFETIME)";
           localStorage.setItem("hebrew_sub_129_state", JSON.stringify(sub));
           alert("👑 เปิดใช้งานสมาชิก PRO ถาวร (LIFETIME) เรียบร้อยแล้ว!");
@@ -2551,7 +2551,7 @@
     }
   }
 
-  setInterval(injectLifetimeBox, 600);
+  setInterval(injectLifetimeBox, 500);
 })();
 </script>
 
