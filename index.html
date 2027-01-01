@@ -1119,13 +1119,27 @@
       </button>
 
       <!-- ตารางจัดอันดับ Top 10 -->
-      <div style="margin-top:14px; background:#f8fafc; border-radius:14px; padding:12px; border:1px solid #e2e8f0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-weight:700; font-size:14px; color:#1e293b;">🏆 ทำเนียบ 10 อันดับสูงสุด (Leaderboard)</span>
-          <button onclick="syncGameLeaderboard(true)" style="font-size:11px; border:none; background:#dbeafe; color:#1d4ed8; padding:4px 8px; border-radius:8px; cursor:pointer;">อัปเดตอันดับ</button>
+            <!-- กล่องแสดงอันดับปัจจุบันของเรา + รายชื่อและคะแนนคนอื่นๆ -->
+      <div style="margin-top:14px; background:#f8fafc; border-radius:14px; padding:12px; border:1px solid #cbd5e1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-weight:800; font-size:14px; color:#1e3a8a;">🏆 ทำเนียบอันดับผู้เรียน</span>
+          <div style="display:flex; gap:6px;">
+            <button onclick="editGamePlayerName()" style="font-size:11px; border:none; background:#fef3c7; color:#b45309; padding:4px 8px; border-radius:8px; font-weight:700; cursor:pointer;">✏️ ตั้งชื่อแสดง</button>
+            <button onclick="syncGameLeaderboard(true)" style="font-size:11px; border:none; background:#dbeafe; color:#1d4ed8; padding:4px 8px; border-radius:8px; font-weight:700; cursor:pointer;">🔄 อัปเดต</button>
+          </div>
         </div>
-        <div id="gmLeaderboardList" style="font-size:13px; color:#475569;">กด "อัปเดตอันดับ" เพื่อดูอันดับผู้เล่นล่าสุด</div>
+
+        <!-- แถบไฮไลต์อันดับปัจจุบันของเรา -->
+        <div id="gmMyRankBox" style="background:linear-gradient(135deg,#eff6ff,#dbeafe); border:1.5px solid #3b82f6; border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:13px; color:#1e3a8a;">
+          📍 อันดับของคุณ: <b>กำลังโหลด...</b>
+        </div>
+
+        <!-- รายชื่อและคะแนนของคนอื่นๆ -->
+        <div id="gmLeaderboardList" style="max-height:210px; overflow-y:auto; font-size:13px; color:#334155;">
+          กดปุ่ม "🔄 อัปเดต" เพื่อดูอันดับและคะแนนเพื่อนร่วมรุ่น
+        </div>
       </div>
+
 
       <!-- ปุ่มดูเกณฑ์ยศ Rank 1-10 -->
       <details style="margin-top:10px; font-size:12px; color:#475569;">
@@ -1423,13 +1437,78 @@
     syncGameLeaderboard(false);
   };
 
+    // สร้างหรือดึงรหัสประจำตัวผู้เล่น (แยกแต่ละคนไม่ซ้ำกัน)
+  function getPlayerIdentity() {
+    let saved = JSON.parse(localStorage.getItem("hebrew_game_identity") || "null");
+    const prof = JSON.parse(localStorage.getItem("hebrew_user_profile") || "{}");
+    if (!saved) {
+      saved = {
+        playerKey: prof.licenseKey || prof.phone || ("PLR-" + Math.random().toString(36).substring(2, 9).toUpperCase()),
+        playerName: prof.name || "นักสู้ภาษาฮิบรู",
+        job: prof.job || "แรงงานไทยในอิสราเอล"
+      };
+      localStorage.setItem("hebrew_game_identity", JSON.stringify(saved));
+    } else if (prof.name && saved.playerName === "นักสู้ภาษาฮิบรู") {
+      saved.playerName = prof.name;
+      saved.job = prof.job || saved.job;
+      localStorage.setItem("hebrew_game_identity", JSON.stringify(saved));
+    }
+    return saved;
+  }
+
+  window.editGamePlayerName = function() {
+    const idObj = getPlayerIdentity();
+    const newName = prompt("ใส่ชื่อหรือชื่อเล่นที่จะให้แสดงในทำเนียบอันดับ:", idObj.playerName);
+    if (newName && newName.trim()) {
+      idObj.playerName = newName.trim();
+      const newJob = prompt("สายอาชีพของคุณ (เช่น ช่างป้าย, เกษตร, ก่อสร้าง, ครัว):", idObj.job);
+      if (newJob && newJob.trim()) idObj.job = newJob.trim();
+      localStorage.setItem("hebrew_game_identity", JSON.stringify(idObj));
+      syncGameLeaderboard(true);
+    }
+  };
+
+  function renderLeaderboardUI(myStats, leaderboard) {
+    const myBox = document.getElementById("gmMyRankBox");
+    const listEl = document.getElementById("gmLeaderboardList");
+    if (!myBox || !listEl) return;
+
+    if (myStats) {
+      myBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span>📍 อันดับของคุณ: <b style="font-size:15px; color:#dc2626;">ที่ ${myStats.position}</b> จาก ${myStats.totalPlayers} คน</span>
+          <span style="font-weight:800; color:#1d4ed8;">Rank ${myStats.rankLevel} • ${myStats.xp.toLocaleString()} XP</span>
+        </div>
+        <div style="font-size:11px; color:#475569; margin-top:2px;">ชื่อแสดง: <b>${myStats.playerName}</b> (${myStats.job})</div>
+      `;
+    }
+
+    if (leaderboard && leaderboard.length > 0) {
+      listEl.innerHTML = leaderboard.map(u => {
+        const medal = u.position === 1 ? "🥇" : u.position === 2 ? "🥈" : u.position === 3 ? "🥉" : `#${u.position}`;
+        const rowBg = u.isMe ? "background:#fef9c3; border-radius:8px; border:1px solid #facc15;" : "";
+        const youTag = u.isMe ? ' <span style="background:#dc2626; color:#fff; font-size:10px; padding:1px 6px; border-radius:99px;">คุณ</span>' : "";
+        return `<div class="lb-row" style="${rowBg} padding:7px 8px; margin-bottom:3px;">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:62%;">
+            <b>${medal} ${u.playerName}</b>${youTag}<br>
+            <small style="color:#64748b;">${u.job}</small>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-weight:800; color:#1e3a8a;">${u.xp.toLocaleString()} XP</span><br>
+            <small style="color:#0f766e; font-weight:700;">Rank ${u.rankLevel}</small>
+          </div>
+        </div>`;
+      }).join("");
+    }
+  }
+
   window.syncGameLeaderboard = function(manual) {
     const rankObj = getRankInfo(gameState.xp).current;
-    const prof = JSON.parse(localStorage.getItem("hebrew_user_profile") || "{}");
+    const idObj = getPlayerIdentity();
     const payload = {
-      playerKey: prof.licenseKey || prof.phone || ("USER-" + (prof.name || "GUEST")),
-      playerName: prof.name || "นักสู้ภาษาฮิบรู",
-      job: prof.job || "แรงงานไทยในอิสราเอล",
+      playerKey: idObj.playerKey,
+      playerName: idObj.playerName,
+      job: idObj.job,
       xp: gameState.xp,
       rankLevel: rankObj.level,
       rankTitle: rankObj.title,
@@ -1437,21 +1516,22 @@
       bestCombo: gameState.bestCombo
     };
 
+    // แสดงอันดับเบื้องต้นในเครื่องทันทีระหว่างรอเซิร์ฟเวอร์ตอบกลับ
+    renderLeaderboardUI({
+      position: "-",
+      totalPlayers: "-",
+      playerName: idObj.playerName,
+      job: idObj.job,
+      xp: gameState.xp,
+      rankLevel: rankObj.level
+    }, []);
+
     if (typeof google !== "undefined" && google.script && google.script.run) {
       google.script.run.withSuccessHandler(res => {
-        if (res && res.leaderboard) {
-          const listEl = document.getElementById("gmLeaderboardList");
-          listEl.innerHTML = res.leaderboard.map((u, idx) => {
-            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-            return `<div class="lb-row">
-              <span><b>${medal} ${u.playerName}</b> <small style="color:#64748b;">(${u.job})</small></span>
-              <span style="font-weight:700; color:#1d4ed8;">Rank ${u.rankLevel} • ${u.xp.toLocaleString()} XP</span>
-            </div>`;
-          }).join("");
+        if (res && res.ok) {
+          renderLeaderboardUI(res.myStats, res.leaderboard);
         }
       }).syncGameScoreAndGetLeaderboard(payload);
-    } else if (manual) {
-      alert("บันทึกคะแนนในเครื่องเรียบร้อยแล้ว");
     }
   };
 })();
