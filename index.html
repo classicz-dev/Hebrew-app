@@ -2775,6 +2775,66 @@
 })();
 </script>
 
-  
+  <!-- ==================== 🔧 PATCH: ย้ายกล่อง 20 ด่านเข้าแท็บ "เรียนพื้นฐาน" เท่านั้น ==================== -->
+<script>
+(function fixM20PlacementAndTabVisibility() {
+  function syncM20Visibility() {
+    const m20Box = document.getElementById("m20MasterContainer");
+    if (!m20Box) return;
+
+    // 1. ค้นหากล่องเนื้อหาเดิมของแท็บ "เรียนพื้นฐาน" (ที่มีคำว่า "เรียนพื้นฐาน & ทดสอบผ่านด่าน")
+    const candidates = Array.from(document.querySelectorAll("div, section")).filter(el =>
+      el.id !== "m20MasterContainer" &&
+      !m20Box.contains(el) &&
+      el.textContent &&
+      el.textContent.includes("เรียนพื้นฐาน & ทดสอบผ่านด่าน")
+    );
+    // เลือกกล่องที่เล็กที่สุดที่ครอบส่วนหัวของแท็บเรียนพื้นฐาน
+    const oldStageSection = candidates.sort((a, b) => a.innerHTML.length - b.innerHTML.length)[0];
+
+    if (oldStageSection) {
+      // ย้าย m20Box ไปวางต่อจากส่วนหัวเดิม (ให้อยู่ใต้แถบค้นหาและสลับตามแท็บจริง)
+      if (m20Box.parentNode !== oldStageSection.parentNode) {
+        oldStageSection.parentNode.insertBefore(m20Box, oldStageSection.nextSibling);
+      }
+      // ซ่อนรายการ 10 ด่านเก่าด้านล่างเหลือไว้เฉพาะส่วนหัว/ปุ่มสลับโหมดย่อย
+      Array.from(oldStageSection.children).forEach((child, idx) => {
+        if (idx > 0 && !child.textContent.includes("ฝึกพูด")) {
+          child.style.display = "none";
+        }
+      });
+    }
+
+    // 2. ตรวจสอบว่าตอนนี้ผู้ใช้กำลังเปิดแท็บ "เรียนพื้นฐาน" อยู่หรือไม่
+    const activeTab = Array.from(document.querySelectorAll("button, a, div")).find(el => {
+      const txt = (el.textContent || "").trim();
+      const isSelected = el.classList.contains("active") || el.getAttribute("aria-selected") === "true" ||
+                         window.getComputedStyle(el).color === "rgb(37, 99, 235)" ||
+                         window.getComputedStyle(el).color === "rgb(29, 78, 216)";
+      return isSelected && ["คลังศัพท์", "โต้ตอบสด", "เรียนพื้นฐาน", "ชนิดของคำ", "ฝึกกับ AI"].includes(txt);
+    });
+
+    if (activeTab) {
+      m20Box.style.display = (activeTab.textContent.trim() === "เรียนพื้นฐาน") ? "block" : "none";
+    } else if (oldStageSection) {
+      // เช็กจากสถานะการแสดงผลของกล่องเดิม
+      const isHidden = window.getComputedStyle(oldStageSection).display === "none" || oldStageSection.offsetParent === null;
+      m20Box.style.display = isHidden ? "none" : "block";
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(syncM20Visibility, 150);
+    setTimeout(syncM20Visibility, 600);
+  });
+
+  // ดักจับทุกครั้งที่กดปุ่มเปลี่ยนเมนูด้านล่าง
+  document.addEventListener("click", () => {
+    setTimeout(syncM20Visibility, 50);
+    setTimeout(syncM20Visibility, 250);
+  });
+})();
+</script>
+
 </body>
 </html>
