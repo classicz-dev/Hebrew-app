@@ -2835,6 +2835,537 @@
   });
 })();
 </script>
+<!-- ==================== ✨ CLEAN 20-STAGE POPUP MODAL & LAYOUT UPGRADE ==================== -->
+<style>
+  /* ป๊อปอัปหน้าต่างเรียนแต่ละด่าน (เด้งขึ้นมากลางจอแบบเต็มตา) */
+  .s20-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+    z-index: 10005; display: none; align-items: center; justify-content: center;
+    padding: 12px; backdrop-filter: blur(5px);
+  }
+  .s20-modal-box {
+    background: #ffffff; width: 100%; max-width: 480px; max-height: 92vh;
+    border-radius: 22px; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.45);
+    padding: 18px; color: #1e293b; font-family: inherit;
+  }
+  .s20-grid-clean {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    width: 100%; margin-top: 10px;
+  }
+  .s20-item-card {
+    background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px;
+    padding: 12px; cursor: pointer; transition: 0.15s; text-align: left;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .s20-item-card:hover { border-color: #2563eb; transform: translateY(-1px); }
+  .s20-item-card.passed { border-color: #16a34a; background: #f0fdf4; }
+  .s20-pill {
+    float: right; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+  }
+  .s20-pill.done { background: #dcfce7; color: #15803d; }
+  .s20-pill.open { background: #eff6ff; color: #1d4ed8; }
+</style>
+
+<!-- หน้าต่างป๊อปอัป (Modal) สำหรับอ่านเทคนิค -> ฝึกพูด -> ทำเควส 20 ข้อ -->
+<div id="s20PopupModal" class="s20-modal-backdrop">
+  <div class="s20-modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+      <div>
+        <div id="s20ModalSub" style="font-size:11px; font-weight:700; color:#2563eb;">บทเรียนพื้นฐาน 20 ด่าน</div>
+        <h3 id="s20ModalTitle" style="margin:0; font-size:17px; color:#0f172a;">ด่านที่ 1</h3>
+      </div>
+      <button onclick="closeS20Popup()" style="border:none; background:#e2e8f0; border-radius:50%; width:34px; height:34px; font-weight:bold; cursor:pointer; font-size:15px;">✕</button>
+    </div>
+
+    <!-- พื้นที่เนื้อหาในป๊อปอัป (สลับระหว่าง: หน้าเทคนิคก่อนเรียน -> หน้าฝึกพูด -> หน้าเควส 20 ข้อ) -->
+    <div id="s20ModalBody"></div>
+  </div>
+</div>
+
+<script>
+(function upgradeToClean20StagePopup() {
+  // 1. สร้างรายการตัวเลข 1-100 + ร้อย พัน หมื่น แสน ล้าน
+  function buildNumbers1ToMillion() {
+    const base = [
+      ["ศูนย์ (0)", "Zero (0)", "אפס", "เอ-เฟส"],
+      ["หนึ่ง (1)", "One (1)", "אחת", "อา-คัต"],
+      ["สอง (2)", "Two (2)", "שתיים", "ชไต-ยิม"],
+      ["สาม (3)", "Three (3)", "שלוש", "ชา-ลอช"],
+      ["สี่ (4)", "Four (4)", "ארבע", "อัร-บา"],
+      ["ห้า (5)", "Five (5)", "חמש", "คา-เมช"],
+      ["หก (6)", "Six (6)", "שש", "เชช"],
+      ["เจ็ด (7)", "Seven (7)", "שבע", "เช-วา"],
+      ["แปด (8)", "Eight (8)", "שמונה", "ชโม-เน"],
+      ["เก้า (9)", "Nine (9)", "תשע", "เต-ชา"],
+      ["สิบ (10)", "Ten (10)", "עשר", "เอ-เซอร์"],
+      ["สิบเอ็ด (11)", "Eleven (11)", "אחת עשרה", "อา-คัต เอส-เร"],
+      ["สิบสอง (12)", "Twelve (12)", "שתים עשרה", "ชเต็ม เอส-เร"],
+      ["สิบสาม (13)", "Thirteen (13)", "שלוש עשרה", "ชลอช เอส-เร"],
+      ["สิบสี่ (14)", "Fourteen (14)", "ארבע עשרה", "อัร-บา เอส-เร"],
+      ["สิบห้า (15)", "Fifteen (15)", "חמש עשרה", "คา-เมช เอส-เร"],
+      ["สิบหก (16)", "Sixteen (16)", "שש עשרה", "เชช เอส-เร"],
+      ["สิบเจ็ด (17)", "Seventeen (17)", "שבע עשרה", "ชวา เอส-เร"],
+      ["สิบแปด (18)", "Eighteen (18)", "שמונה עשרה", "ชโม-เน เอส-เร"],
+      ["สิบเก้า (19)", "Nineteen (19)", "תשע עשרה", "ตชา เอส-เร"]
+    ];
+    const tens = {
+      20: ["ยี่สิบ", "Twenty", "עשרים", "เอส-รีม"],
+      30: ["สามสิบ", "Thirty", "שלושים", "ชโล-ชีม"],
+      40: ["สี่สิบ", "Forty", "ארבעים", "อัร-บา-อีม"],
+      50: ["ห้าสิบ", "Fifty", "חמישים", "คา-มี-ชีม"],
+      60: ["หกสิบ", "Sixty", "שישים", "ชี-ชีม"],
+      70: ["เจ็ดสิบ", "Seventy", "שבעים", "ชีฟ-อีม"],
+      80: ["แปดสิบ", "Eighty", "שמונים", "ชโม-นีม"],
+      90: ["เก้าสิบ", "Ninety", "תשעים", "ติช-อีม"]
+    };
+    const units = {
+      1: ["เอ็ด", "one", "אחת", "เวะ-อา-คัต"],
+      2: ["สอง", "two", "שתיים", "อู-ชไต-ยิม"],
+      3: ["สาม", "three", "שלוש", "เวะ-ชา-ลอช"],
+      4: ["สี่", "four", "ארבע", "เวะ-อัร-บา"],
+      5: ["ห้า", "five", "חמש", "เวะ-คา-เมช"],
+      6: ["หก", "six", "שש", "เวะ-เชช"],
+      7: ["เจ็ด", "seven", "שבע", "เวะ-เช-วา"],
+      8: ["แปด", "eight", "שמונה", "อู-ชโม-เน"],
+      9: ["เก้า", "nine", "תשע", "เวะ-เต-ชา"]
+    };
+    const list = [...base];
+    for (let t = 20; t <= 90; t += 10) {
+      const [tTh, tEn, tHe, tRd] = tens[t];
+      list.push([`${tTh} (${t})`, `${tEn} (${t})`, tHe, tRd]);
+      for (let u = 1; u <= 9; u++) {
+        const [uTh, uEn, uHe, uRd] = units[u];
+        list.push([`${tTh}${uTh} (${t + u})`, `${tEn}-${uEn} (${t + u})`, `${tHe} ו${uHe}`, `${tRd} ${uRd}`]);
+      }
+    }
+    const bigs = [
+      ["หนึ่งร้อย (100)", "One hundred (100)", "מאה", "เม-อา"],
+      ["สองร้อย (200)", "Two hundred (200)", "מאתיים", "มา-ไต-ยิม"],
+      ["ห้าร้อย (500)", "Five hundred (500)", "חמש מאות", "คา-เมช เม-โอต"],
+      ["หนึ่งพัน (1,000)", "One thousand (1,000)", "אלף", "เอ-เลฟ"],
+      ["สองพัน (2,000)", "Two thousand (2,000)", "אלפיים", "อัล-ไป-ยิม"],
+      ["หนึ่งหมื่น (10,000)", "Ten thousand (10,000)", "עשרת אלפים", "อะ-เซ-เร็ต อะ-ลา-ฟีม"],
+      ["หนึ่งแสน (100,000)", "One hundred thousand (100,000)", "מאה אלף", "เม-อา เอ-เลฟ"],
+      ["หนึ่งล้าน (1,000,000)", "One million (1,000,000)", "מיליון", "มีล-ยอน"]
+    ];
+    return list.concat(bigs).map(([th, en, he, read]) => ({ th, en, he, read }));
+  }
+
+  const STAGES_20_DATA = [
+    {
+      id: 1, icon: "🔢", title: "ด่าน 1: ตัวเลข 1–100 & ร้อย-ล้าน",
+      desc: "นับเลข 1 ถึง 100 ครบทุกตัว + ร้อย พัน หมื่น แสน ล้าน",
+      tip: "<b>สูตรจำและผสมตัวเลขฮิบรูแบบ 3 ขั้นตอน:</b><br>1. <b>เลข 11–19:</b> เอาเลขหลักหน่วยขึ้นก่อน + <b>עשרה (เอส-เร = สิบ)</b> เช่น 13 = ชลอช เอส-เร<br>2. <b>หลักสิบ (20–90):</b> จำเสียงลงท้าย <b>-ים (-อีม)</b> เช่น 30=ชโล-ชีม, 40=อัร-บา-อีม, 50=คา-มี-ชีม<br>3. <b>สูตรผสมเลข (21–99):</b> หลักสิบ + <b>וְ- (เวะ = และ)</b> + หลักหน่วย เช่น 25 = เอส-รีม เวะ-คา-เมช<br>4. <b>หลักใหญ่:</b> ร้อย = เม-อา (מאה) | พัน = เอ-เลฟ (אלף) | หมื่น = อะ-เซ-เร็ต อะ-ลา-ฟีม | แสน = เม-อา เอ-เลฟ | ล้าน = มีล-ยอน",
+      items: buildNumbers1ToMillion()
+    },
+    {
+      id: 2, icon: "📅", title: "ด่าน 2: วัน เดือน ปี & เวลา",
+      desc: "วันในสัปดาห์ วันนี้ พรุ่งนี้ ชั่วโมง นาที",
+      tip: "<b>เทคนิคจำวันในสัปดาห์:</b> ภาษาฮิบรูเรียกวันตามเลขลำดับ 1–6 คือ <b>יום (โยม = วัน) + เลขลำดับ</b>:<br>• อาทิตย์ = โยม ริชอน (วันที่ 1) | จันทร์ = โยม เชนี (วันที่ 2) | อังคาร = โยม ชลีชี (วันที่ 3)<br>• พุธ = โยม เรวีอี (วันที่ 4) | พฤหัส = โยม คามีชี (วันที่ 5) | ศุกร์ = โยม ชีชี (วันที่ 6) | เสาร์ = <b>ชับบัต (שבת)</b>",
+      items: [
+        { th: "วันนี้", en: "Today", he: "היום", read: "ฮา-โยม" },
+        { th: "พรุ่งนี้", en: "Tomorrow", he: "מחר", read: "มา-คาร์" },
+        { th: "เมื่อวาน", en: "Yesterday", he: "אתמול", read: "เอต-มอล" },
+        { th: "วันอาทิตย์", en: "Sunday", he: "יום ראשון", read: "โยม รี-ชอน" },
+        { th: "วันจันทร์", en: "Monday", he: "יום שני", read: "โยม เช-นี" },
+        { th: "วันอังคาร", en: "Tuesday", he: "יום שלישי", read: "โยม ชลี-ชี" },
+        { th: "วันพุธ", en: "Wednesday", he: "יום רביעי", read: "โยม เร-วี-อี" },
+        { th: "วันพฤหัสบดี", en: "Thursday", he: "יום חמישי", read: "โยม คา-มี-ชี" },
+        { th: "วันศุกร์", en: "Friday", he: "יום שישי", read: "โยม ชี-ชี" },
+        { th: "วันเสาร์", en: "Saturday", he: "שבת", read: "ชา-บัต" },
+        { th: "ชั่วโมง", en: "Hour", he: "שעה", read: "ชา-อา" },
+        { th: "นาที", en: "Minute", he: "דקה", read: "ดา-กา" }
+      ]
+    },
+    { id: 3,  icon: "🥩", title: "ด่าน 3: สัตว์ & เนื้อสัตว์", desc: "เรียกชื่อสัตว์และเนื้อสัตว์ในตลาด", tip: "<b>เทคนิคจำในตลาด:</b> <b>בשר (บา-ซาร์)</b> = เนื้อสัตว์ | <b>עוף (โอฟ)</b> = เนื้อไก่ | <b>דג (ดัก)</b> = ปลา", cat: "market" },
+    { id: 4,  icon: "🧰", title: "ด่าน 4: สิ่งของ & เครื่องมือ", desc: "ของใช้รอบตัวและเครื่องมือช่างพื้นฐาน", tip: "<b>เทคนิคจำเครื่องมือ:</b> สว่าน = มัฟ-เร-กา | ค้อน = ปา-ติช | ตลับเมตร = เม-เตอร์", cat: "workshop" },
+    { id: 5,  icon: "🏭", title: "ด่าน 5: งานโรงงาน & งานป้าย", desc: "แผ่นพลาสวูด อะคริลิก LED เครื่อง CNC", tip: "<b>เทคนิคจำงานป้าย:</b> คำว่าแผ่นวัสดุขึ้นต้นด้วย <b>לוח (ลัวค)</b> เช่น ลัวค พี-วี-ซี (พลาสวูด)", cat: "workshop" },
+    { id: 6,  icon: "🌾", title: "ด่าน 6: งานเกษตร & ฟาร์ม", desc: "เก็บผลไม้ ระบบน้ำหยด รถแทรกเตอร์", tip: "<b>เทคนิคจำศัพท์สวน:</b> เก็บผลไม้ = ลิก-ตอฟ (לקטוף) | น้ำหยด = ตซี-นอร์ ติฟ-ตุฟ", cat: "workshop" },
+    { id: 7,  icon: "🏗️", title: "ด่าน 7: งานก่อสร้าง & เซฟตี้", desc: "หมวกนิรภัย นั่งร้าน ปูน เหล็ก", tip: "<b>เทคนิคจำเซฟตี้:</b> อุปกรณ์ป้องกันลงท้ายด้วย <b>מגן (มา-เกน)</b> เช่น กัส-ดัต มา-เกน (หมวกเซฟตี้)", cat: "workshop" },
+    { id: 8,  icon: "🍳", title: "ด่าน 8: ร้านอาหาร & งานครัว", desc: "หั่น ล้างจาน เตาแก๊ส วัตถุดิบ", tip: "<b>เทคนิคจำงานครัว:</b> หั่น = ลัค-โตค | ล้าง = ลิช-ตอฟ | ร้อน = คัม | เย็น = การ์", cat: "market" },
+    { id: 9,  icon: "💰", title: "ด่าน 9: เงินเดือน โอที & สลิป", desc: "ทลุชเงินเดือน ชั่วโมงทำงาน เบิกเงิน", tip: "<b>เทคนิคจำเอกสารเงิน:</b> <b>תלוש (ทลุช)</b> = สลิปเงินเดือน | <b>שעות נוספות</b> = โอที", cat: "money" },
+    { id: 10, icon: "🛂", title: "ด่าน 10: วีซ่า & กฎหมายแรงงาน", desc: "พาสปอร์ต อินเตอร์วีซ่า PIBA สัญญาจ้าง", tip: "<b>เทคนิคจำเอกสารวีซ่า:</b> พาสปอร์ต = ดัร-กอน | วีซ่า = อัช-รา / วี-ซา", cat: "money" },
+    { id: 11, icon: "🚌", title: "ด่าน 11: การเดินทาง & ขนส่ง", desc: "รถเมล์ รถไฟ บัตร Rav-Kav สถานี", tip: "<b>เทคนิคจำการเดินทาง:</b> สถานี = ตะ-คา-นา | รถเมล์ = ออ-โต-บุส | รถไฟ = รา-เค-เว็ต", cat: "travel" },
+    { id: 12, icon: "🏥", title: "ด่าน 12: หาหมอ & คลินิก", desc: "อาการป่วย ปวดหัว มีไข้ ประกันสุขภาพ", tip: "<b>เทคนิคจำอาการปวด:</b> พูดว่า <b>כואב לי (โค-เอฟ ลี = ฉันปวด...)</b> + อวัยวะ", cat: "medical" },
+    { id: 13, icon: "💊", title: "ด่าน 13: ร้านขายยา & ฉุกเฉิน", desc: "ยาแก้ปวด ยาฆ่าเชื้อ แผล รถพยาบาล", tip: "<b>เทคนิคจำฉุกเฉิน:</b> ยา = ตรู-ฟา | ช่วยด้วย! = เอซ-รา! (עזרה)", cat: "medical" },
+    { id: 14, icon: "🛒", title: "ด่าน 14: ซูเปอร์มาร์เก็ต & ตลาด", desc: "ถามราคา ชั่งกิโล เงินทอน ใบเสร็จ", tip: "<b>เทคนิคถามราคา:</b> <b>כמה זה עולה? (กา-มา เซ โอ-เล? = ราคาเท่าไหร่?)</b>", cat: "market" },
+    { id: 15, icon: "🏠", title: "ด่าน 15: ที่พัก & ของใช้ในบ้าน", desc: "ห้องนอน แอร์ เครื่องซักผ้า กุญแจห้อง", tip: "<b>เทคนิคจำของในห้อง:</b> ห้อง = เค-เดร์ | แอร์ = มัซ-กัน | กุญแจ = มัฟ-เต-อัค", cat: "daily" },
+    { id: 16, icon: "🏦", title: "ด่าน 16: ธนาคาร & โอนเงิน", desc: "บัญชีธนาคาร อัตราแลกเปลี่ยน ค่าธรรมเนียม", tip: "<b>เทคนิคจำเรื่องเงิน:</b> เงิน = เค-เซฟ | โอนเงิน = เล-ฮา-อะ-วีร์ เค-เซฟ", cat: "money" },
+    { id: 17, icon: "🧭", title: "ด่าน 17: ทิศทาง & ตำแหน่ง", desc: "ซ้าย ขวา ตรงไป ข้างบน ข้างล่าง", tip: "<b>เทคนิคจำทิศทาง:</b> ขวา = ยา-มีน | ซ้าย = สมอล | ตรงไป = ยา-ชาร์", cat: "travel" },
+    { id: 18, icon: "⚡", title: "ด่าน 18: ไฟฟ้า & การซ่อมบำรุง", desc: "ตู้ไฟ เบรกเกอร์ ปลั๊กพ่วง ไฟดับ", tip: "<b>เทคนิคจำงานไฟฟ้า:</b> ไฟฟ้า = คัช-มัล | ช่างไฟ = คัช-มา-ไล", cat: "workshop" },
+    { id: 19, icon: "🗣️", title: "ด่าน 19: กริยาคำสั่งหน้างาน", desc: "หยิบ ตัด วัด ติดตั้ง เช็ก เก็บ", tip: "<b>เทคนิคจำคำสั่ง:</b> กริยาขึ้นต้นด้วย <b>ת- (ตะ-/ติ-)</b> คือคำสั่งให้ทำทันที", cat: "workshop" },
+    { id: 20, icon: "👑", title: "ด่าน 20: เจรจาสื่อสารระดับสูง", desc: "ต่อรองโอที ขอลากลับไทย แจ้งปัญหาซับซ้อน", tip: "<b>เทคนิคระดับปรมาจารย์:</b> เชื่อมประโยคด้วย <b>כדי (เค-เด = เพื่อที่จะ)</b>", cat: "daily" }
+  ];
+
+  let m20Progress = JSON.parse(localStorage.getItem("hebrew_m20_progress_v1") || '{"passedStages":[]}');
+  let curStage = null, curItems = [], curIdx = 0, speechOk = false;
+  let qList = [], qStep = 0, qRight = 0, qLock = false;
+
+  // เก็บกวาดกล่องซ้ำซ้อนตัวเก่า และสร้างตาราง 20 ด่านแบบสะอาดตาในหน้า "เรียนพื้นฐาน"
+  function cleanAndRender20Grid() {
+    // 1. ลบกล่อง m20MasterContainer ตัวเก่าที่เคยแทรกเบียด Layout
+    const oldInjected = document.getElementById("m20MasterContainer");
+    if (oldInjected) oldInjected.remove();
+
+    // 2. ค้นหากล่องหลักของแท็บ "เรียนพื้นฐาน & ทดสอบผ่านด่าน"
+    const allDivs = Array.from(document.querySelectorAll("div, section"));
+    const headerEl = allDivs.find(el =>
+      el.children.length <= 4 &&
+      el.textContent &&
+      el.textContent.includes("เรียนพื้นฐาน & ทดสอบผ่านด่าน") &&
+      !el.textContent.includes("คลังศัพท์")
+    );
+
+    if (!headerEl) return;
+    const sectionContainer = headerEl.parentElement;
+    if (!sectionContainer) return;
+
+    // 3. ซ่อนการ์ด 10 ด่านเก่าและกล่องฝึกพูดเก่าด้านล่าง (ไม่ให้ซ้ำกัน)
+    Array.from(sectionContainer.children).forEach(child => {
+      if (child !== headerEl && child.id !== "s20CleanGridWrapper") {
+        // คงปุ่มสลับโหมดย่อย (ฝึกพูด / จับคู่คำ / ชนิดของคำ) ไว้ถ้ามี
+        if (!child.textContent.includes("จับคู่คำ")) {
+          child.style.display = "none";
+        }
+      }
+    });
+
+    // อัปเดตป้ายคะแนนด้านขวาบนจาก 4/10 ด่าน -> เป็น X/20 ด่าน
+    const badgeEl = Array.from(headerEl.querySelectorAll("span, div")).find(el => el.textContent && el.textContent.includes("/10 ด่าน"));
+    if (badgeEl) {
+      badgeEl.textContent = `⭐ ${m20Progress.passedStages.length}/20 ด่าน`;
+    }
+
+    // 4. สร้างหรืออัปเดต Grid 20 ด่านแบบเต็มความกว้าง
+    let wrapper = document.getElementById("s20CleanGridWrapper");
+    if (!wrapper) {
+      wrapper = document.createElement("div");
+      wrapper.id = "s20CleanGridWrapper";
+      wrapper.style.width = "100%";
+      sectionContainer.appendChild(wrapper);
+    }
+
+    wrapper.innerHTML = `
+      <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:8px 12px; margin:8px 0; font-size:12px; color:#1e40af;">
+        👆 <b>แตะเลือกด่านด้านล่าง</b> เพื่ออ่านเทคนิคการจำ $\rightarrow$ ฝึกพูดให้ได้ระดับ "ยอดเยี่ยม" $\rightarrow$ สอบเควส 20 ข้อ (รับโบนัส +1 วัน / +100 XP)
+      </div>
+      <div class="s20-grid-clean">
+        ${STAGES_20_DATA.map(st => {
+          const passed = m20Progress.passedStages.includes(st.id);
+          return `
+            <div class="s20-item-card ${passed ? "passed" : ""}" onclick="openS20StageModal(${st.id})">
+              <span class="s20-pill ${passed ? "done" : "open"}">${passed ? "✅ ผ่านแล้ว" : "เปิดด่าน"}</span>
+              <div style="font-size:20px; margin-bottom:4px;">${st.icon}</div>
+              <div style="font-size:12.5px; font-weight:800; color:#0f172a; line-height:1.3;">${st.title}</div>
+              <div style="font-size:10.5px; color:#64748b; margin-top:3px; line-height:1.3;">${st.desc}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(cleanAndRender20Grid, 200);
+    setTimeout(cleanAndRender20Grid, 800);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.textContent && e.target.textContent.includes("เรียนพื้นฐาน")) {
+      setTimeout(cleanAndRender20Grid, 100);
+    }
+  });
+
+  function resolveStageItems(stage) {
+    if (stage.items && stage.items.length > 0) return stage.items;
+    let pool = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const raw = localStorage.getItem(localStorage.key(i));
+        if (!raw || raw.length < 500) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > pool.length && parsed[0]?.he) pool = parsed;
+        else if (parsed?.vocab && Array.isArray(parsed.vocab) && parsed.vocab.length > pool.length) pool = parsed.vocab;
+      }
+    } catch (e) {}
+    const filtered = pool.filter(x => x.category === stage.cat && x.th && x.he);
+    const src = filtered.length >= 20 ? filtered : pool.filter(x => x.th && x.he);
+    const step = Math.max(1, Math.floor(src.length / 25));
+    const picked = [];
+    for (let i = (stage.id * 11) % Math.max(1, src.length); picked.length < 20 && picked.length < src.length; i = (i + step) % src.length) {
+      const it = src[i];
+      if (!picked.some(p => p.he === it.he)) {
+        picked.push({ th: it.th, en: it.en || "Practical phrase", he: it.he, read: it.he_read || it.read || "" });
+      }
+    }
+    return picked.length > 0 ? picked : [{ th: "สวัสดี", en: "Hello", he: "שלום", read: "ชา-โลม" }];
+  }
+
+  // ==================== 1. เปิดหน้าต่างป๊อปอัป: แสดงคำอธิบาย & เทคนิคการจำก่อนเรียน ====================
+  window.openS20StageModal = function(stageId) {
+    curStage = STAGES_20_DATA.find(s => s.id === stageId);
+    if (!curStage) return;
+    curItems = resolveStageItems(curStage);
+    curIdx = 0;
+    speechOk = false;
+
+    document.getElementById("s20ModalSub").textContent = `ด่านที่ ${curStage.id} จาก 20 ด่าน • จำนวน ${curItems.length} คำศัพท์`;
+    document.getElementById("s20ModalTitle").textContent = `${curStage.icon} ${curStage.title}`;
+    document.getElementById("s20PopupModal").style.display = "flex";
+
+    // แสดงหน้าคำอธิบายและเทคนิคการจำก่อนเริ่มเรียน!
+    const body = document.getElementById("s20ModalBody");
+    body.innerHTML = `
+      <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:16px; padding:14px; margin-bottom:14px; font-size:13px; line-height:1.6; color:#78350f;">
+        <div style="font-weight:800; font-size:14.5px; color:#92400e; margin-bottom:6px;">💡 คำอธิบายและเทคนิคการจำประจำด่านนี้</div>
+        ${curStage.tip}
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:14px; padding:12px; margin-bottom:14px; font-size:12.5px; color:#334155;">
+        <b>📋 กติกาการผ่านด่านที่ ${curStage.id}:</b>
+        <ul style="margin:6px 0 0; padding-left:18px; line-height:1.5;">
+          <li>ฝึกออกเสียงฮิบรูทีละคำให้ได้ระดับ <b>"ยอดเยี่ยม (80% ขึ้นไป)"</b> จึงจะไปคำถัดไปได้</li>
+          <li>กดฟังเสียงเทียบได้ทั้ง <b>ภาษาฮิบรู (🇮🇱)</b> และ <b>ภาษาอังกฤษ (🇬🇧)</b></li>
+          <li>เมื่อเรียนครบทุกคำ ต้องทำ <b>เควสทดสอบ 20 ข้อ</b> (ต้องถูก <b>18 ข้อขึ้นไป</b>)</li>
+          <li>🎁 <b>รางวัลผ่านด่าน:</b> รับวันใช้งานเพิ่ม <b>+1 วัน</b> (รายเดือน) หรือ <b>+100 XP</b> (PRO ถาวร)</li>
+        </ul>
+      </div>
+
+      <button onclick="renderS20StudyCard()" style="width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.35);">
+        🚀 เข้าใจเทคนิคแล้ว เริ่มฝึกพูดคำที่ 1 ➡️
+      </button>
+    `;
+  };
+
+  window.closeS20Popup = function() {
+    document.getElementById("s20PopupModal").style.display = "none";
+    cleanAndRender20Grid();
+  };
+
+  function esc(s) {
+    return String(s || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+  }
+
+  // ==================== 2. หน้าฝึกพูดทีละคำในป๊อปอัป (บังคับพูดได้ระดับยอดเยี่ยม) ====================
+  window.renderS20StudyCard = function() {
+    const item = curItems[curIdx];
+    const total = curItems.length;
+    const isLast = curIdx >= total - 1;
+    const body = document.getElementById("s20ModalBody");
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:#475569; margin-bottom:8px;">
+        <button onclick="openS20StageModal(${curStage.id})" style="border:none; background:#fef3c7; color:#92400e; padding:4px 10px; border-radius:8px; font-weight:700; cursor:pointer;">💡 ดูเทคนิคจำอีกครั้ง</button>
+        <span>คำที่ ${curIdx + 1} / ${total}</span>
+      </div>
+
+      <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:18px; padding:16px; text-align:center;">
+        <div style="font-size:19px; font-weight:800; color:#0f172a;">${item.th}</div>
+        <div style="font-size:13.5px; font-weight:700; color:#6b21a8; margin-top:3px;">🇬🇧 ${item.en}</div>
+
+        <div dir="rtl" style="font-size:34px; font-weight:900; color:#1e3a8a; margin:12px 0 4px;">${item.he}</div>
+        <div style="font-size:16px; font-weight:700; color:#2563eb;">🗣️ ${item.read}</div>
+
+        <div style="display:flex; gap:8px; justify-content:center; margin:12px 0;">
+          <button onclick="playS20Voice('${esc(item.he)}','he-IL')" style="background:#e0f2fe; color:#0369a1; border:none; padding:8px 14px; border-radius:99px; font-weight:800; font-size:13px; cursor:pointer;">🇮🇱 ฟังเสียงฮิบรู</button>
+          <button onclick="playS20Voice('${esc(item.en)}','en-US')" style="background:#f3e8ff; color:#6b21a8; border:none; padding:8px 14px; border-radius:99px; font-weight:800; font-size:13px; cursor:pointer;">🇬🇧 ฟังเสียงอังกฤษ</button>
+        </div>
+
+        <button id="s20MicBtn" onclick="runS20StrictMic()" style="width:100%; padding:13px; border:none; border-radius:14px; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.35);">
+          🎙️ กดพูดฮิบรู (ต้องได้ระดับ "ยอดเยี่ยม")
+        </button>
+
+        <div id="s20MicStatus" style="margin-top:8px; font-size:12.5px; font-weight:700; color:#64748b; min-height:20px;">
+          กดปุ่มไมโครโฟนแล้วออกเสียงตามคำอ่านด้านบน
+        </div>
+
+        <button id="s20NextWordBtn" ${speechOk ? `onclick="nextS20Word()"` : "disabled"}
+          style="width:100%; padding:13px; border:none; border-radius:14px; font-size:15px; font-weight:800; margin-top:10px; ${speechOk ? "background:#16a34a;color:#fff;cursor:pointer;" : "background:#e2e8f0;color:#94a3b8;cursor:not-allowed;"}">
+          ${speechOk ? (isLast ? "🏆 ยอดเยี่ยม! เริ่มทำเควสทดสอบ 20 ข้อ ➡️" : "🌟 ยอดเยี่ยม! ไปคำถัดไป ➡️") : "🔒 พูดให้ได้ระดับยอดเยี่ยมเพื่อปลดล็อกปุ่มถัดไป"}
+        </button>
+      </div>
+    `;
+  };
+
+  window.playS20Voice = function(txt, lang) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = lang;
+    u.rate = lang === "he-IL" ? 0.88 : 0.95;
+    window.speechSynthesis.speak(u);
+  };
+
+  function calcSimilarity(a, b) {
+    const clean = s => String(s || "").replace(/[\u0591-\u05C7\s.,!?()"'\-0-9]/g, "").trim();
+    const s1 = clean(a), s2 = clean(b);
+    if (!s1 || !s2) return 0;
+    if (s1 === s2 || s1.includes(s2) || s2.includes(s1)) return 100;
+    const dp = Array.from({ length: s1.length + 1 }, () => Array(s2.length + 1).fill(0));
+    for (let i = 0; i <= s1.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= s2.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= s1.length; i++) {
+      for (let j = 1; j <= s2.length; j++) {
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (s1[i - 1] === s2[j - 1] ? 0 : 1));
+      }
+    }
+    const maxL = Math.max(s1.length, s2.length);
+    return Math.round(((maxL - dp[s1.length][s2.length]) / maxL) * 100);
+  }
+
+  window.runS20StrictMic = function() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const st = document.getElementById("s20MicStatus");
+    const btn = document.getElementById("s20MicBtn");
+    const item = curItems[curIdx];
+    if (!SR) { alert("กรุณาใช้ Google Chrome บนแท็บเล็ต/มือถือเพื่อใช้งานไมโครโฟนครับ"); return; }
+
+    const rec = new SR();
+    rec.lang = "he-IL";
+    rec.maxAlternatives = 3;
+    btn.style.background = "#dc2626";
+    btn.textContent = "🔴 กำลังฟัง... พูดได้เลยครับ!";
+    st.style.color = "#dc2626";
+    st.textContent = "กำลังจับเสียงพูดภาษาฮิบรู...";
+
+    rec.onresult = (e) => {
+      btn.style.background = "linear-gradient(135deg,#2563eb,#1d4ed8)";
+      btn.textContent = '🎙️ กดพูดฮิบรู (ต้องได้ระดับ "ยอดเยี่ยม")';
+      let best = 0, heard = "";
+      for (let i = 0; i < e.results[0].length; i++) {
+        const t = e.results[0][i].transcript;
+        const sc = calcSimilarity(t, item.he);
+        if (sc >= best) { best = sc; heard = t; }
+      }
+      if (best >= 80) {
+        speechOk = true;
+        st.style.color = "#16a34a";
+        st.innerHTML = `🌟 <b>ระดับ: ยอดเยี่ยม! (${best}%)</b> — ได้ยินคำว่า: "${heard}"`;
+        const nxt = document.getElementById("s20NextWordBtn");
+        nxt.disabled = false;
+        nxt.style.background = "#16a34a";
+        nxt.style.color = "#fff";
+        nxt.style.cursor = "pointer";
+        nxt.onclick = nextS20Word;
+        nxt.textContent = (curIdx >= curItems.length - 1) ? "🏆 ยอดเยี่ยม! เริ่มทำเควสทดสอบ 20 ข้อ ➡️" : "🌟 ยอดเยี่ยม! ไปคำถัดไป ➡️";
+      } else {
+        speechOk = false;
+        st.style.color = "#dc2626";
+        st.innerHTML = `❌ <b>ยังไม่ผ่าน (${best}% — ต้องได้ 80% ขึ้นไป)</b> ได้ยิน: "${heard}" ลองใหม่อีกครั้ง!`;
+      }
+    };
+    rec.onerror = () => {
+      btn.style.background = "linear-gradient(135deg,#2563eb,#1d4ed8)";
+      btn.textContent = '🎙️ กดพูดฮิบรู (ต้องได้ระดับ "ยอดเยี่ยม")';
+      st.style.color = "#d97706";
+      st.textContent = "⚠️ ไม่ได้ยินเสียง กรุณากดไมโครโฟนแล้วพูดให้ชัดเจนอีกครั้ง";
+    };
+    rec.start();
+  };
+
+  window.nextS20Word = function() {
+    if (!speechOk) return;
+    if (curIdx < curItems.length - 1) {
+      curIdx++;
+      speechOk = false;
+      renderS20StudyCard();
+    } else {
+      startS20Quiz();
+    }
+  };
+
+  // ==================== 3. เควสทดสอบผ่านด่าน 20 ข้อ (เกณฑ์ผ่าน 18/20) ====================
+  function startS20Quiz() {
+    const shuffled = curItems.slice().sort(() => Math.random() - 0.5);
+    qList = [];
+    for (let i = 0; i < 20; i++) qList.push(shuffled[i % shuffled.length]);
+    qStep = 0; qRight = 0; qLock = false;
+    renderS20QuizStep();
+  }
+
+  function renderS20QuizStep() {
+    const body = document.getElementById("s20ModalBody");
+    if (qStep >= 20) return finishS20Quiz();
+
+    const q = qList[qStep];
+    const choices = [q];
+    let guard = 0;
+    while (choices.length < 4 && guard < 100) {
+      guard++;
+      const c = curItems[Math.floor(Math.random() * curItems.length)];
+      if (!choices.some(x => x.th === c.th)) choices.push(c);
+    }
+    choices.sort(() => Math.random() - 0.5);
+
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">
+        <span>📝 เควสทดสอบ: ข้อที่ ${qStep + 1} / 20</span>
+        <span style="color:#16a34a;">ถูกแล้ว ${qRight} ข้อ (เกณฑ์ผ่าน 18/20)</span>
+      </div>
+      <div style="background:#f8fafc; border:2px solid #2563eb; border-radius:16px; padding:14px; text-align:center;">
+        <div dir="rtl" style="font-size:30px; font-weight:900; color:#0f172a; margin:6px 0;">${q.he}</div>
+        <div style="font-size:14px; font-weight:700; color:#2563eb; margin-bottom:10px;">(${q.read})</div>
+        ${choices.map(c => `
+          <button onclick="pickS20Quiz(this, ${c.th === q.th}, '${esc(q.th)}')"
+            style="width:100%; padding:11px; margin-bottom:7px; border-radius:12px; border:2px solid #cbd5e1; background:#fff; font-size:14px; font-weight:700; cursor:pointer; text-align:left;">
+            ${c.th} <small style="color:#6b21a8;">(${c.en})</small>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  window.pickS20Quiz = function(btn, isOk, ansTh) {
+    if (qLock) return;
+    qLock = true;
+    if (isOk) {
+      btn.style.background = "#dcfce7"; btn.style.borderColor = "#16a34a";
+      qRight++;
+    } else {
+      btn.style.background = "#fee2e2"; btn.style.borderColor = "#dc2626";
+    }
+    setTimeout(() => { qLock = false; qStep++; renderS20QuizStep(); }, 500);
+  };
+
+  function finishS20Quiz() {
+    if (qRight < 18) {
+      alert(`❌ คุณสอบได้ ${qRight} / 20 ข้อ (ยังไม่ถึงเกณฑ์ 18 ข้อ)\nกลับไปทบทวนคำศัพท์และลองสอบใหม่อีกครั้งนะครับ!`);
+      renderS20StudyCard();
+      return;
+    }
+
+    let rewardMsg = "✅ คุณเคยรับรางวัลของด่านนี้ไปแล้ว";
+    if (!m20Progress.passedStages.includes(curStage.id)) {
+      m20Progress.passedStages.push(curStage.id);
+      localStorage.setItem("hebrew_m20_progress_v1", JSON.stringify(m20Progress));
+
+      const sub = JSON.parse(localStorage.getItem("hebrew_sub_129_state") || "null");
+      const isProPerm = (sub && sub.planType === "LIFETIME") || document.body.textContent.includes("HB-1111-PRO");
+
+      if (isProPerm) {
+        const gs = JSON.parse(localStorage.getItem("hebrew_game_state_v1") || '{"xp":0,"gamesPlayed":0,"bestCombo":0}');
+        gs.xp = (gs.xp || 0) + 100;
+        localStorage.setItem("hebrew_game_state_v1", JSON.stringify(gs));
+        rewardMsg = "🎁 รางวัลสมาชิก PRO: รับโบนัส +100 XP เข้าสู่ตารางอันดับเรียบร้อยแล้ว!";
+      } else if (sub && sub.active && sub.expiresAtMs) {
+        sub.expiresAtMs += 86400000;
+        const d = new Date(sub.expiresAtMs);
+        sub.expiresDisplay = d.toLocaleDateString("th-TH") + " " + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+        localStorage.setItem("hebrew_sub_129_state", JSON.stringify(sub));
+        rewardMsg = "🎁 รางวัลสมาชิกรายเดือน: เพิ่มวันใช้งานฟรีให้อีก +1 วันเรียบร้อยแล้ว!";
+      } else {
+        const gs = JSON.parse(localStorage.getItem("hebrew_game_state_v1") || '{"xp":0,"gamesPlayed":0,"bestCombo":0}');
+        gs.xp = (gs.xp || 0) + 100;
+        localStorage.setItem("hebrew_game_state_v1", JSON.stringify(gs));
+        rewardMsg = "🎁 รางวัลผ่านด่าน: รับ +100 XP (สมาชิกรายเดือน 129฿ จะได้รับวันใช้งานเพิ่ม +1 วัน/ด่าน)";
+      }
+    }
+
+    alert(`🎉 ยินดีด้วย! คุณสอบผ่าน "${curStage.title}" (${qRight}/20 ข้อ)\n\n${rewardMsg}`);
+    closeS20Popup();
+  }
+})();
+</script>
 
 </body>
 </html>
