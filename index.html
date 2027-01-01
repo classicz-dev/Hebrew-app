@@ -1172,8 +1172,9 @@
 
   let gameState = JSON.parse(localStorage.getItem("hebrew_game_state_v1") || '{"xp":0,"gamesPlayed":0,"bestCombo":0}');
   let roundTimer = null, timeLeft = 60, stepCount = 0, roundXp = 0, combo = 1, currentMode = "speed", currentQ = null, lockedAnswer = false;
+  let shuffledDeck = []; // สำรับไพ่คำศัพท์ที่สับแล้ว (ป้องกันคำซ้ำ 100%)
+  let fullVocabCache = [];
 
-  // แทรกปุ่มเปิดเกมเข้าแถบเมนูหลักอัตโนมัติ (ไม่กระทบปุ่มเดิม)
   window.addEventListener("DOMContentLoaded", () => {
     const navContainer = document.querySelector(".tab-bar, .nav-tabs, nav, .menu-grid") || document.body;
     const btn = document.createElement("button");
@@ -1182,7 +1183,6 @@
     btn.onclick = openHebrewGame;
     navContainer.appendChild(btn);
 
-    // เติมตาราง Rank 1-10
     const tableEl = document.getElementById("gmRankTable");
     if (tableEl) {
       tableEl.innerHTML = RANKS.map(r => `<div style="padding:3px 0; border-bottom:1px dashed #cbd5e1;">${r.icon} <b>${r.title}</b> — ${r.minXp.toLocaleString()} XP</div>`).join("");
@@ -1228,21 +1228,75 @@
     document.getElementById("hebrewGameModal").style.display = "none";
   };
 
-  function getVocabPool() {
-    // ดึงคลังศัพท์จากตัวแปรหลักของแอป (รองรับทุกชื่อตัวแปรใน V2.3)
-    const raw = window.ALL_VOCAB || window.vocabList || JSON.parse(localStorage.getItem("hebrew_vocab_cache") || "[]");
-    if (raw && raw.length >= 10) return raw;
-    return [
-      { category: "workshop", th: "เครื่องมือ", he: "כלי", he_read: "คลี" },
-      { category: "workshop", th: "แผ่นพลาสวูด", he: "לוח פי וי סי", he_read: "ลัวค พี-วี-ซี" },
-      { category: "daily", th: "ขอบคุณมาก", he: "תודה רבה", he_read: "โต-ดา รา-บา" },
-      { category: "money", th: "สลิปเงินเดือน", he: "תלוש משכורת", he_read: "ทลุช มัส-โก-เร็ต" }
-    ];
+  // ค้นหาคลังศัพท์ 6,000+ คำอัตโนมัติทั้งจากตัวแปร window และ localStorage ทุกคีย์
+  function detectVocabPool() {
+    let bestPool = [];
+
+    // 1. ค้นหาใน window properties
+    try {
+      for (const key of Object.keys(window)) {
+        const val = window[key];
+        if (Array.isArray(val) && val.length > bestPool.length && val[0] && (val[0].he || val[0].th)) {
+          bestPool = val;
+        } else if (val && typeof val === "object" && Array.isArray(val.vocab) && val.vocab.length > bestPool.length) {
+          bestPool = val.vocab;
+        }
+      }
+    } catch (e) {}
+
+    // 2. ค้นหาใน localStorage ทุกคีย์
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const raw = localStorage.getItem(k);
+        if (!raw || raw.length < 200) continue;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > bestPool.length && parsed[0] && (parsed[0].he || parsed[0].th)) {
+          bestPool = parsed;
+        } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.vocab) && parsed.vocab.length > bestPool.length) {
+          bestPool = parsed.vocab;
+        }
+      }
+    } catch (e) {}
+
+    if (bestPool.length >= 10) {
+      fullVocabCache = bestPool;
+      return bestPool;
+    }
+    return fullVocabCache.length >= 10 ? fullVocabCache : [];
+  }
+
+  // สับไพ่แบบ Fisher-Yates แท้ (สุ่มกระจายทุกตำแหน่งเท่าเทียมกัน)
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildFreshDeck(mode) {
+    let pool = detectVocabPool();
+    if (mode === "workplace") {
+      const workPool = pool.filter(x => x.category === "workshop" || x.category === "money");
+      if (workPool.length >= 10) pool = workPool;
+    }
+    // กรองเฉพาะรายการที่มีคำแปลไทยและฮิบรูครบ
+    const valid = pool.filter(x => x && x.th && x.he);
+    shuffledDeck = shuffleArray(valid);
   }
 
   window.startHebrewGame = function(mode) {
     currentMode = mode;
     roundXp = 0; combo = 1; stepCount = 0; timeLeft = 60;
+    buildFreshDeck(mode); // สร้างสำรับใหม่ที่สับแล้วทุกครั้งที่เริ่มเกม
+
+    if (shuffledDeck.length < 4) {
+      alert("ไม่พบคลังคำศัพท์ในเครื่อง กรุณากดปุ่ม 🔄 ซิงก์ข้อมูลหน้าหลักก่อนเข้าเล่นเกมครับ");
+      return;
+    }
+
     document.getElementById("gmLobbyView").style.display = "none";
     document.getElementById("gmPlayView").style.display = "block";
     document.getElementById("gmRoundScore").textContent = "+0 XP";
@@ -1273,11 +1327,6 @@
 
   function nextGameQuestion() {
     lockedAnswer = false;
-    let pool = getVocabPool();
-    if (currentMode === "workplace") {
-      const workPool = pool.filter(x => x.category === "workshop" || x.category === "money");
-      if (workPool.length >= 4) pool = workPool;
-    }
 
     if (currentMode !== "speed") {
       stepCount++;
@@ -1285,16 +1334,27 @@
       document.getElementById("gmTimerOrStep").textContent = `ข้อที่ ${stepCount} / 10`;
     }
 
-    const correctItem = pool[Math.floor(Math.random() * pool.length)];
+    // ถ้าไพ่หมดสำรับ ค่อยสับชุดใหม่
+    if (shuffledDeck.length === 0) {
+      buildFreshDeck(currentMode);
+    }
+
+    // ดึงออกจากสำรับทีละใบ (รับประกันไม่ซ้ำคำเดิมในรอบเดียวกันแน่นอน!)
+    const correctItem = shuffledDeck.pop();
     currentQ = correctItem;
 
-    // สุ่มตัวเลือกหลอก 3 ข้อ
+    // สุ่มตัวเลือกหลอก 3 ข้อจากคลังเต็ม
+    const fullPool = fullVocabCache.length >= 4 ? fullVocabCache : [correctItem];
     const choices = [correctItem];
-    while (choices.length < 4 && pool.length >= 4) {
-      const cand = pool[Math.floor(Math.random() * pool.length)];
-      if (!choices.some(c => c.th === cand.th)) choices.push(cand);
+    let guard = 0;
+    while (choices.length < 4 && guard < 100) {
+      guard++;
+      const cand = fullPool[Math.floor(Math.random() * fullPool.length)];
+      if (cand && cand.th && !choices.some(c => c.th === cand.th)) {
+        choices.push(cand);
+      }
     }
-    choices.sort(() => Math.random() - 0.5);
+    const finalChoices = shuffleArray(choices);
 
     const heEl = document.getElementById("gmQuestionHe");
     const readEl = document.getElementById("gmQuestionRead");
@@ -1304,14 +1364,14 @@
       readEl.textContent = "(โหมดฝึกฟังเสียงเจ้าของภาษา)";
       setTimeout(speakCurrentGameWord, 200);
     } else {
-      document.getElementById("gmQuestionHint").textContent = "คำ/ประโยคนี้แปลว่าอะไร?";
+      document.getElementById("gmQuestionHint").textContent = `แปลว่าอะไร? (คลังสุ่ม ${fullPool.length.toLocaleString()} คำ)`;
       heEl.textContent = correctItem.he;
       readEl.textContent = correctItem.he_read || correctItem.read || "";
     }
 
     const box = document.getElementById("gmChoicesBox");
     box.innerHTML = "";
-    choices.forEach(ch => {
+    finalChoices.forEach(ch => {
       const b = document.createElement("button");
       b.className = "choice-btn";
       b.textContent = ch.th;
@@ -1336,7 +1396,6 @@
       btn.classList.add("wrong");
       combo = 1;
       document.getElementById("gmComboBadge").textContent = "🔥 Combo x1";
-      // เฉลยข้อถูก
       Array.from(document.querySelectorAll(".choice-btn")).forEach(el => {
         if (el.textContent === currentQ.th) el.classList.add("correct");
       });
@@ -1392,7 +1451,7 @@
         }
       }).syncGameScoreAndGetLeaderboard(payload);
     } else if (manual) {
-      alert("บันทึกคะแนนในเครื่องเรียบร้อยแล้ว (เชื่อมต่อ Google Sheets อัตโนมัติเมื่อเปิดผ่านลิงก์ Web App)");
+      alert("บันทึกคะแนนในเครื่องเรียบร้อยแล้ว");
     }
   };
 })();
