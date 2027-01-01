@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Hebrew -app | คลังศัพท์ & สื่อสาร 3 ภาษา (V2.2 SLA)</title>
+  <title>Hebrew -app | คลังศัพท์ & สื่อสาร 3 ภาษา (V2.3 Pro Scale)</title>
   <meta name="theme-color" content="#1e3a8a" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,8 +32,8 @@
   <header class="bg-blue-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-3 space-y-2">
       <div class="flex items-center justify-between text-[10px] bg-blue-950/80 text-blue-200 px-2.5 py-1 rounded-lg border border-blue-700">
-        <span class="font-bold text-amber-300">📌 V2.2 Science-Based (SRS + Flashcard)</span>
-        <span>อัปเดต: 31/12/2026 18:45 น.</span>
+        <span class="font-bold text-amber-300">📌 V2.3 High-Speed (5,100+ Words • SRS • Shoresh)</span>
+        <span>อัปเดต: 01/01/2027</span>
       </div>
 
       <div class="flex items-center justify-between gap-1.5">
@@ -85,6 +85,15 @@
         <button type="button" data-cat="daily" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">🛒 ชีวิตประจำวัน</button>
         <button type="button" data-cat="medical" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">🏥 โรงพยาบาล/ยา</button>
         <button type="button" data-cat="money" class="cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer">💰 เงินเดือน/วีซ่า</button>
+      </div>
+
+      <!-- แถบควบคุมสุ่มศัพท์ 50 คำ (V2.3) -->
+      <div id="v23ControlBar" class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm">
+        <span id="v23StatusText" class="text-[11px] font-bold text-slate-600">แสดง 0 / 0 รายการ</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnRandom50" class="bg-amber-400 text-blue-950 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm cursor-pointer">🎲 สุ่มฝึก 50 คำ</button>
+          <button type="button" id="btnResetOrder" class="hidden bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-full cursor-pointer">เรียงปกติ</button>
+        </div>
       </div>
 
       <!-- พื้นที่บัตรคำพลิกทาย / SRS -->
@@ -161,13 +170,13 @@
       </div>
     </section>
 
-    <!-- 4. ชนิดของคำ + แบบทดสอบชนิดของคำ -->
+    <!-- 4. ชนิดของคำ + รากศัพท์ 3 ตัว (Shoresh) + แบบทดสอบ -->
     <section id="posSection" class="hidden space-y-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
             <span class="inline-block bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full">GOOGLE SHEETS CLOUD</span>
-            <h2 class="text-base font-extrabold text-blue-950 mt-1">📖 คู่มือชนิดของคำ (ฮิบรู • อังกฤษ • ไทย)</h2>
+            <h2 class="text-base font-extrabold text-blue-950 mt-1">📖 คู่มือชนิดของคำ & รากศัพท์ (Shoresh)</h2>
           </div>
           <button type="button" id="btnStartPosQuiz" class="shrink-0 bg-amber-400 text-blue-950 text-xs font-extrabold px-3 py-2 rounded-xl shadow cursor-pointer">
             🎯 แบบทดสอบ
@@ -184,6 +193,7 @@
           <button type="button" data-pos="pron" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">4. คำสรรพนาม</button>
           <button type="button" data-pos="prep" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">5. คำบุพบท</button>
           <button type="button" data-pos="conj" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">6. คำสันธาน</button>
+          <button type="button" data-pos="root" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer">🧬 7. รากศัพท์ 3 ตัว (Shoresh)</button>
         </div>
         <div id="posDetailContainer" class="space-y-3"></div>
       </div>
@@ -245,6 +255,13 @@
       <div id="proRegisterSection" class="space-y-2 text-xs">
         <p class="bg-blue-50 p-2.5 rounded-xl border border-blue-200">🇹🇭 พร้อมเพย์: <b>089-642-8362</b></p>
         <input type="text" id="regCustomerName" placeholder="ชื่อเล่น หรือ เบอร์โทร/ไลน์" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+        <select id="regSector" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-medium text-slate-700">
+          <option value="เกษตร / ฟาร์ม / คิบบุตส์">🌾 สายงาน: เกษตร / ฟาร์ม / คิบบุตส์</option>
+          <option value="โรงงาน / งานช่าง / เทคนิค">🛠️ สายงาน: โรงงาน / งานช่าง / เทคนิค</option>
+          <option value="ก่อสร้าง / โครงสร้าง / เดินไฟ">🏗️ สายงาน: ก่อสร้าง / โครงสร้าง / เดินไฟ</option>
+          <option value="ร้านอาหาร / งานครัว / บริการ">🍳 สายงาน: ร้านอาหาร / งานครัว / บริการ</option>
+          <option value="ดูแลผู้สูงอายุ / อื่นๆ">🩺 สายงาน: ดูแลผู้สูงอายุ / งานทั่วไป</option>
+        </select>
         <select id="regPayMethod" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
           <option value="PromptPay 299 THB">🇹🇭 พร้อมเพย์ (299 บาท)</option>
           <option value="Israel Bit/PayBox 35 ILS">🇮🇱 Bit / PayBox (35 เชเกล)</option>
@@ -293,6 +310,11 @@
     let vocabViewMode = "list"; // "list" | "flashcard" | "srs"
     let srsMemory = JSON.parse(localStorage.getItem("3lang_srs_memory") || "{}");
     let fcQueue = [], fcIndex = 0, fcRevealed = false;
+
+    // ตัวแปร V2.3 High-Speed Pagination & Random 50
+    let v23PageLimit = 50;
+    let v23IsRandomMode = false;
+    let v23RandomSample = [];
 
     function getDeviceId() {
       let id = localStorage.getItem("3lang_device_id");
@@ -360,12 +382,15 @@
 
       const listEl = document.getElementById("vocabList");
       const fcEl = document.getElementById("flashcardBox");
+      const ctrlBar = document.getElementById("v23ControlBar");
       if (mode === "list") {
         listEl.classList.remove("hidden");
+        if (ctrlBar) ctrlBar.classList.remove("hidden");
         fcEl.classList.add("hidden");
         renderVocab();
       } else {
         listEl.classList.add("hidden");
+        if (ctrlBar) ctrlBar.classList.add("hidden");
         fcEl.classList.remove("hidden");
         prepareFlashcardQueue(mode === "srs");
         renderFlashcardView();
@@ -496,9 +521,8 @@
       if (tab === "pos") renderPartsOfSpeech("all");
     }
 
-    function renderVocab() {
-      const container = document.getElementById("vocabList");
-      const filtered = VOCAB_DATA.filter(item => {
+    function getFilteredVocab() {
+      return VOCAB_DATA.filter(item => {
         if (currentCategory !== "all" && item.category !== currentCategory) return false;
         if (!searchQuery) return true;
         return (item.th && item.th.toLowerCase().includes(searchQuery)) ||
@@ -506,35 +530,88 @@
                (item.he && item.he.includes(searchQuery)) ||
                (item.he_read && item.he_read.toLowerCase().includes(searchQuery));
       });
+    }
+
+    function triggerRandom50() {
+      const pool = getFilteredVocab();
+      if (!pool.length) return;
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      v23RandomSample = copy.slice(0, 50);
+      v23IsRandomMode = true;
+      document.getElementById("btnRandom50").textContent = "🎲 สุ่มชุดใหม่ (50 คำ)";
+      document.getElementById("btnResetOrder").classList.remove("hidden");
+      renderVocab();
+    }
+
+    function resetRandom50() {
+      v23IsRandomMode = false;
+      v23PageLimit = 50;
+      document.getElementById("btnRandom50").textContent = "🎲 สุ่มฝึก 50 คำ";
+      document.getElementById("btnResetOrder").classList.add("hidden");
+      renderVocab();
+    }
+
+    function loadMoreVocab50() {
+      v23PageLimit += 50;
+      renderVocab();
+    }
+
+    function renderVocab() {
+      const container = document.getElementById("vocabList");
+      const statusText = document.getElementById("v23StatusText");
+      const filtered = getFilteredVocab();
+
       if (!filtered.length) {
+        if (statusText) statusText.textContent = "พบ 0 รายการ";
         container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">${VOCAB_DATA.length ? "ไม่พบคำศัพท์ที่ค้นหา" : "⏳ กำลังโหลดข้อมูลจาก Google Sheets..."}</div>`;
         return;
       }
+
+      const itemsToRender = v23IsRandomMode ? v23RandomSample : filtered.slice(0, v23PageLimit);
+      if (statusText) {
+        statusText.textContent = v23IsRandomMode
+          ? `🎲 โหมดสุ่มฝึก ${itemsToRender.length} คำ (จาก ${filtered.length.toLocaleString()})`
+          : `แสดง ${itemsToRender.length.toLocaleString()} / ${filtered.length.toLocaleString()} รายการ`;
+      }
+
       const catNames = { workshop: "🛠️ งานช่าง/โรงงาน", daily: "🛒 ชีวิตประจำวัน", medical: "🏥 โรงพยาบาล/ยา", money: "💰 เงินเดือน/วีซ่า" };
-      container.innerHTML = `<div class="text-[11px] text-slate-500 px-1 flex justify-between"><span>พบ ${filtered.length.toLocaleString()} รายการ</span><span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span></div>` +
-        filtered.slice(0, 150).map(item => {
-          if (item.tier === "pro" && !isProUser) {
-            return `<div onclick="document.getElementById('proModal').classList.remove('hidden')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer">
-              <div><span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full">${catNames[item.category] || item.category}</span><h3 class="font-bold text-sm mt-1">${item.th}</h3><p class="text-xs text-slate-400 blur-[3px]">ซ่อนคำอ่านฮิบรู</p></div>
-              <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">🔒 Pro</div>
-            </div>`;
-          }
-          return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
-            <div class="flex justify-between items-start gap-2">
-              <div><span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catNames[item.category] || item.category}</span><h3 class="font-bold text-base mt-1">${item.th}</h3><p class="text-xs text-slate-500">${item.en}</p></div>
-              <div class="flex gap-1 shrink-0">
-                <button type="button" onclick="speakTextSafe('${(item.he || '').replace(/'/g, "\\'")}', 'he-IL')" class="bg-blue-100 text-blue-900 px-2.5 py-2 rounded-xl font-bold text-xs cursor-pointer">🔊 ฮิบรู</button>
-                <button type="button" onclick="speakTextSafe('${(item.en || '').replace(/'/g, "\\'")}', 'en-US')" class="bg-indigo-50 text-indigo-900 px-2 py-2 rounded-xl font-bold text-xs cursor-pointer">🇬🇧</button>
-                <button type="button" onclick="openBigModal('${(item.th || '').replace(/'/g, "\\'")}', '${(item.he || '').replace(/'/g, "\\'")}', '${(item.he_read || '').replace(/'/g, "\\'")}')" class="bg-slate-100 text-slate-700 p-2 rounded-xl text-xs font-bold cursor-pointer">⛶</button>
-              </div>
-            </div>
-            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-right">
-              <p dir="rtl" class="text-xl font-extrabold text-blue-950">${item.he}</p>
-              <p class="text-xs font-bold text-amber-700 mt-0.5">🗣️ อ่านว่า: ${item.he_read}</p>
-            </div>
-            ${item.note ? `<p class="text-[11px] text-slate-500">💡 ${item.note}</p>` : ""}
+      const cardsHtml = itemsToRender.map(item => {
+        if (item.tier === "pro" && !isProUser) {
+          return `<div onclick="document.getElementById('proModal').classList.remove('hidden')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between cursor-pointer">
+            <div><span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full">${catNames[item.category] || item.category}</span><h3 class="font-bold text-sm mt-1">${item.th}</h3><p class="text-xs text-slate-400 blur-[3px]">ซ่อนคำอ่านฮิบรู</p></div>
+            <div class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">🔒 Pro</div>
           </div>`;
-        }).join("");
+        }
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+          <div class="flex justify-between items-start gap-2">
+            <div><span class="text-[10px] bg-blue-50 text-blue-800 px-2 py-0.5 rounded-full font-semibold">${catNames[item.category] || item.category}</span><h3 class="font-bold text-base mt-1">${item.th}</h3><p class="text-xs text-slate-500">${item.en}</p></div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" onclick="speakTextSafe('${(item.he || '').replace(/'/g, "\\'")}', 'he-IL')" class="bg-blue-100 text-blue-900 px-2.5 py-2 rounded-xl font-bold text-xs cursor-pointer">🔊 ฮิบรู</button>
+              <button type="button" onclick="speakTextSafe('${(item.en || '').replace(/'/g, "\\'")}', 'en-US')" class="bg-indigo-50 text-indigo-900 px-2 py-2 rounded-xl font-bold text-xs cursor-pointer">🇬🇧</button>
+              <button type="button" onclick="openBigModal('${(item.th || '').replace(/'/g, "\\'")}', '${(item.he || '').replace(/'/g, "\\'")}', '${(item.he_read || '').replace(/'/g, "\\'")}')" class="bg-slate-100 text-slate-700 p-2 rounded-xl text-xs font-bold cursor-pointer">⛶</button>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-right">
+            <p dir="rtl" class="text-xl font-extrabold text-blue-950">${item.he}</p>
+            <p class="text-xs font-bold text-amber-700 mt-0.5">🗣️ อ่านว่า: ${item.he_read}</p>
+          </div>
+          ${item.note ? `<p class="text-[11px] text-slate-500">💡 ${item.note}</p>` : ""}
+        </div>`;
+      }).join("");
+
+      const loadMoreHtml = (!v23IsRandomMode && itemsToRender.length < filtered.length)
+        ? `<div class="pt-2 pb-4 text-center">
+            <button type="button" onclick="loadMoreVocab50()" class="w-full bg-blue-900 text-white font-bold py-3 rounded-2xl text-xs shadow cursor-pointer">
+              ⬇️ โหลดเพิ่มอีก 50 รายการ (เหลืออีก ${(filtered.length - itemsToRender.length).toLocaleString()} คำ)
+            </button>
+          </div>`
+        : "";
+
+      container.innerHTML = `<div class="text-[11px] text-slate-500 px-1 flex justify-between"><span>พบทั้งหมด ${filtered.length.toLocaleString()} รายการ</span><span>${isProUser ? "🔓 ปลดล็อกทั้งหมดแล้ว" : "🔒 สมาชิกฟรีเห็น 51 คำแรก"}</span></div>` + cardsHtml + loadMoreHtml;
     }
 
     function openBigModal(th, he, read) {
@@ -545,12 +622,19 @@
       document.getElementById("bigScreenModal").classList.remove("hidden");
     }
 
-    // ชนิดของคำ + แบบทดสอบชนิดของคำ
+    // ชนิดของคำ + รากศัพท์ 3 ตัว (Shoresh) + แบบทดสอบ
     function renderPartsOfSpeech(filterType = "all") {
       const container = document.getElementById("posDetailContainer");
       document.querySelectorAll(".pos-cat-btn").forEach(btn => {
-        const active = btn.getAttribute("data-pos") === filterType;
-        btn.className = active ? "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white cursor-pointer" : "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer";
+        const posVal = btn.getAttribute("data-pos");
+        const active = posVal === filterType;
+        if (active) {
+          btn.className = "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-900 text-white cursor-pointer";
+        } else if (posVal === "root") {
+          btn.className = "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer";
+        } else {
+          btn.className = "pos-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer";
+        }
       });
       if (!POS_DATA.length) {
         container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">⏳ กำลังโหลดข้อมูลจากแท็บ PartsOfSpeech ใน Google Sheets...</div>`;
@@ -569,8 +653,8 @@
               <div class="flex justify-between items-start gap-2">
                 <div><span class="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">${ex.tag}</span><p class="text-xs font-bold mt-1">${ex.th} (${ex.en})</p></div>
                 <div class="flex gap-1 shrink-0">
-                  <button type="button" onclick="speakTextSafe('${ex.he}', 'he-IL')" class="bg-indigo-100 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🔊 ฮิบรู</button>
-                  <button type="button" onclick="speakTextSafe('${ex.en}', 'en-US')" class="bg-slate-100 text-slate-700 px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🇬🇧</button>
+                  <button type="button" onclick="speakTextSafe('${(ex.he || '').replace(/'/g, "\\'")}', 'he-IL')" class="bg-indigo-100 text-indigo-950 px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🔊 ฮิบรู</button>
+                  <button type="button" onclick="speakTextSafe('${(ex.en || '').replace(/'/g, "\\'")}', 'en-US')" class="bg-slate-100 text-slate-700 px-2 py-1.5 rounded-xl text-xs font-bold cursor-pointer">🇬🇧</button>
                 </div>
               </div>
               <div class="bg-slate-50 rounded-lg p-2 text-right"><p dir="rtl" class="text-base font-extrabold text-blue-950">${ex.he}</p><p class="text-[11px] font-bold text-amber-700">🗣️ ${ex.read}</p></div>
@@ -592,19 +676,20 @@
         { type: "adj", label: "3. คำคุณศัพท์ (Adjectives)" },
         { type: "pron", label: "4. คำสรรพนาม (Pronouns)" },
         { type: "prep", label: "5. คำบุพบท (Prepositions)" },
-        { type: "conj", label: "6. คำสันธาน (Conjunctions)" }
+        { type: "conj", label: "6. คำสันธาน (Conjunctions)" },
+        { type: "root", label: "🧬 7. รากศัพท์ 3 ตัว (Shoresh)" }
       ];
       box.innerHTML = `
         <div class="flex justify-between items-center">
-          <span class="text-xs font-extrabold text-indigo-950">🎯 ทายชนิดของคำภาษาฮิบรู</span>
+          <span class="text-xs font-extrabold text-indigo-950">🎯 ทายชนิดของคำ & รากศัพท์ฮิบรู</span>
           <button type="button" onclick="document.getElementById('posQuizBox').classList.add('hidden')" class="text-xs text-slate-500 font-bold cursor-pointer">✕ ปิด</button>
         </div>
         <div class="bg-white rounded-xl p-3 border border-indigo-100 text-center space-y-1">
           <p dir="rtl" class="text-2xl font-extrabold text-blue-950">${target.he}</p>
           <p class="text-xs font-bold text-amber-700">🗣️ ${target.read} (${target.th})</p>
-          <button type="button" onclick="speakTextSafe('${target.he}', 'he-IL')" class="bg-indigo-100 text-indigo-900 text-[11px] font-bold px-3 py-1 rounded-full cursor-pointer">🔊 ฟังเสียง</button>
+          <button type="button" onclick="speakTextSafe('${(target.he || '').replace(/'/g, "\\'")}', 'he-IL')" class="bg-indigo-100 text-indigo-900 text-[11px] font-bold px-3 py-1 rounded-full cursor-pointer">🔊 ฟังเสียง</button>
         </div>
-        <p class="text-xs font-bold text-slate-700">คำนี้จัดอยู่ในชนิดของคำข้อใด?</p>
+        <p class="text-xs font-bold text-slate-700">คำ/ตัวอย่างนี้จัดอยู่ในหมวดใด?</p>
         <div class="grid grid-cols-2 gap-1.5">
           ${allTypes.map(t => `<button type="button" onclick="checkPosAnswer('${t.type}', '${target.type}', '${t.label}')" class="bg-white hover:bg-indigo-100 border border-indigo-200 rounded-xl p-2 text-left text-[11px] font-bold text-slate-800 cursor-pointer">${t.label}</button>`).join("")}
         </div>
@@ -614,14 +699,14 @@
 
     function checkPosAnswer(picked, correct, label) {
       if (picked === correct) {
-        alert("✅ ถูกต้องเก่งมากครับ! คำนี้คือ " + label);
+        alert("✅ ถูกต้องเก่งมากครับ! หมวดนี้คือ " + label);
         launchPosQuiz();
       } else {
         alert("❌ ยังไม่ตรงครับ ลองดูคำอธิบายกฎด้านล่างแล้วตอบใหม่นะ");
       }
     }
 
-    // เรียนพื้นฐาน 4 ด่าน + ระบบไมค์ตรวจเสียงพูดฮิบรู
+    // เรียนพื้นฐาน 8 ด่าน + ระบบไมค์ตรวจเสียงพูดฮิบรู
     function getGroupedStages() {
       const map = {};
       STAGES_DATA.forEach(r => {
@@ -657,7 +742,7 @@
 
     function normalizeHebrew(str) {
       return String(str || "")
-        .replace(/[\u0591-\u05C7]/g, "") // ตัดสระ/จุด Niqqud ออกเพื่อเทียบพยัญชนะหลัก
+        .replace(/[\u0591-\u05C7]/g, "")
         .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"]/g, "")
         .trim();
     }
@@ -847,10 +932,16 @@
       document.getElementById("btnModeList").addEventListener("click", () => setVocabViewMode("list"));
       document.getElementById("btnModeFlashcard").addEventListener("click", () => setVocabViewMode("flashcard"));
       document.getElementById("btnModeSrs").addEventListener("click", () => setVocabViewMode("srs"));
+      document.getElementById("btnRandom50").addEventListener("click", triggerRandom50);
+      document.getElementById("btnResetOrder").addEventListener("click", resetRandom50);
 
       document.querySelectorAll(".nav-tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.getAttribute("data-tab"))));
       document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
         currentCategory = b.getAttribute("data-cat");
+        v23PageLimit = 50;
+        v23IsRandomMode = false;
+        document.getElementById("btnRandom50").textContent = "🎲 สุ่มฝึก 50 คำ";
+        document.getElementById("btnResetOrder").classList.add("hidden");
         document.querySelectorAll(".cat-btn").forEach(x => x.className = x === b ? "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white cursor-pointer" : "cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 cursor-pointer");
         if (vocabViewMode === "list") renderVocab();
         else { prepareFlashcardQueue(vocabViewMode === "srs"); renderFlashcardView(); }
@@ -858,7 +949,15 @@
       document.querySelectorAll(".pos-cat-btn").forEach(b => b.addEventListener("click", () => renderPartsOfSpeech(b.getAttribute("data-pos"))));
       document.querySelectorAll(".ai-sc-btn").forEach(b => b.addEventListener("click", () => startAiScenario(b.getAttribute("data-ai"))));
       document.getElementById("btnStartPosQuiz").addEventListener("click", launchPosQuiz);
-      document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value.trim().toLowerCase(); if (vocabViewMode !== "list") setVocabViewMode("list"); else renderVocab(); });
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        v23PageLimit = 50;
+        v23IsRandomMode = false;
+        document.getElementById("btnRandom50").textContent = "🎲 สุ่มฝึก 50 คำ";
+        document.getElementById("btnResetOrder").classList.add("hidden");
+        if (vocabViewMode !== "list") setVocabViewMode("list");
+        else renderVocab();
+      });
       document.getElementById("btnRefreshAll").addEventListener("click", () => loadAllDataFromSheets(true));
       document.getElementById("micThBtn").addEventListener("click", () => toggleSpeechInput("th-TH"));
       document.getElementById("micEnBtn").addEventListener("click", () => toggleSpeechInput("en-US"));
@@ -881,6 +980,7 @@
 
       document.getElementById("autoRegBtn").addEventListener("click", async () => {
         const customer = document.getElementById("regCustomerName").value.trim();
+        const sector = document.getElementById("regSector").value;
         const method = document.getElementById("regPayMethod").value;
         const fileInput = document.getElementById("regSlipFile");
         if (!customer) return alert("กรุณาระบุชื่อหรือเบอร์ติดต่อครับ");
@@ -891,7 +991,7 @@
           try {
             const res = await fetch(API_URL, {
               method: "POST",
-              body: JSON.stringify({ action: "autoRegister", customer, method, device: getDeviceId(), slipBase64, mimeType })
+              body: JSON.stringify({ action: "autoRegister", customer, sector, method, device: getDeviceId(), slipBase64, mimeType })
             });
             const data = await res.json();
             if (data.success && data.key) {
