@@ -1651,6 +1651,240 @@
 })();
 </script>
 
+<!-- ==================== 📜 DAILY QUEST SYSTEM (ภารกิจรายวัน & โบนัส XP) ==================== -->
+<style>
+  .dq-box {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1.5px solid #f59e0b; border-radius: 16px; padding: 12px;
+    margin-bottom: 12px; box-shadow: 0 4px 12px rgba(245,158,11,0.12);
+  }
+  .dq-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .dq-item {
+    background: #ffffff; border: 1px solid #fde68a; border-radius: 12px;
+    padding: 8px 10px; margin-bottom: 6px; display: flex;
+    justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .dq-prog-bg {
+    background: #e2e8f0; height: 6px; border-radius: 99px;
+    overflow: hidden; margin-top: 4px; width: 100%;
+  }
+  .dq-prog-fill {
+    background: linear-gradient(90deg, #f59e0b, #16a34a); height: 100%;
+    transition: width 0.3s ease;
+  }
+  .dq-claim-btn {
+    border: none; border-radius: 10px; padding: 6px 10px; font-size: 11.5px;
+    font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .dq-claim-btn.ready {
+    background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+    box-shadow: 0 3px 8px rgba(22,163,74,0.35); animation: pulseBtn 1.5s infinite;
+  }
+  .dq-claim-btn.wait { background: #f1f5f9; color: #64748b; cursor: default; }
+  .dq-claim-btn.done { background: #dcfce7; color: #16a34a; cursor: default; }
+  @keyframes pulseBtn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+</style>
+
+<script>
+(function initDailyQuestSystem() {
+  // หาวันที่ปัจจุบันตามเวลาอิสราเอล (ตัดรอบเที่ยงคืนอัตโนมัติ)
+  function getIsraelDateKey() {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
+    } catch (e) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function loadDailyQuestData() {
+    const today = getIsraelDateKey();
+    const raw = JSON.parse(localStorage.getItem("hebrew_daily_quest_v1") || "null");
+    if (raw && raw.date === today) return raw;
+
+    // คำนวณ Streak วันต่อเนื่อง
+    let streak = 1;
+    if (raw && raw.date) {
+      const prev = new Date(raw.date);
+      const curr = new Date(today);
+      const diffDays = Math.round((curr - prev) / 86400000);
+      if (diffDays === 1) streak = (raw.streak || 1) + 1;
+    }
+
+    const fresh = {
+      date: today,
+      streak: streak,
+      correctCount: 0,
+      maxComboToday: 0,
+      workplaceDone: 0,
+      claimed: { q1: false, q2: false, q3: false, chest: false }
+    };
+    localStorage.setItem("hebrew_daily_quest_v1", JSON.stringify(fresh));
+    return fresh;
+  }
+
+  function saveDailyQuestData(dq) {
+    localStorage.setItem("hebrew_daily_quest_v1", JSON.stringify(dq));
+  }
+
+  // แทรกกล่อง Daily Quest เข้าไปในหน้าLobbyของเกมอัตโนมัติ
+  window.addEventListener("DOMContentLoaded", () => {
+    const lobby = document.getElementById("gmLobbyView");
+    if (!lobby) return;
+    const dqContainer = document.createElement("div");
+    dqContainer.id = "gmDailyQuestBox";
+    dqContainer.className = "dq-box";
+    lobby.insertBefore(dqContainer, lobby.firstChild);
+    renderDailyQuestUI();
+
+    // ดักจับการตอบถูกและจบเกมแบบเรียลไทม์โดยไม่กระทบโค้ดเดิม
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".choice-btn");
+      if (!btn) return;
+      setTimeout(() => {
+        const dq = loadDailyQuestData();
+        if (btn.classList.contains("correct")) {
+          dq.correctCount += 1;
+          const comboText = document.getElementById("gmComboBadge")?.textContent || "";
+          const m = comboText.match(/x(\d+)/);
+          if (m && Number(m[1]) >= 5) dq.maxComboToday = 5;
+          saveDailyQuestData(dq);
+        }
+      }, 60);
+    });
+
+    // ดักจับตอนกดเล่นโหมด 3 (workplace)
+    const origStart = window.startHebrewGame;
+    if (typeof origStart === "function") {
+      window.startHebrewGame = function(mode) {
+        window.__activeGameMode = mode;
+        return origStart.apply(this, arguments);
+      };
+    }
+
+    const origEnd = window.endHebrewGame;
+    if (typeof origEnd === "function") {
+      window.endHebrewGame = function() {
+        if (window.__activeGameMode === "workplace") {
+          const dq = loadDailyQuestData();
+          dq.workplaceDone = 1;
+          saveDailyQuestData(dq);
+        }
+        const res = origEnd.apply(this, arguments);
+        renderDailyQuestUI();
+        return res;
+      };
+    }
+
+    const origOpen = window.openHebrewGame;
+    if (typeof origOpen === "function") {
+      window.openHebrewGame = function() {
+        const res = origOpen.apply(this, arguments);
+        renderDailyQuestUI();
+        return res;
+      };
+    }
+  });
+
+  window.renderDailyQuestUI = function() {
+    const box = document.getElementById("gmDailyQuestBox");
+    if (!box) return;
+    const dq = loadDailyQuestData();
+
+    const quests = [
+      {
+        id: "q1",
+        title: "🎯 วอร์มอัพ: ตอบถูกครบ 10 ข้อ",
+        curr: Math.min(dq.correctCount, 10),
+        target: 10,
+        xp: 100
+      },
+      {
+        id: "q2",
+        title: "🔥 มือแม่น: ทำ Combo ถึง x5",
+        curr: Math.min(dq.maxComboToday, 5),
+        target: 5,
+        xp: 150
+      },
+      {
+        id: "q3",
+        title: "🛠️ ลุยหน้างาน: จบโหมดประโยค PRO 1 รอบ",
+        curr: Math.min(dq.workplaceDone, 1),
+        target: 1,
+        xp: 200
+      }
+    ];
+
+    const allClaimed = dq.claimed.q1 && dq.claimed.q2 && dq.claimed.q3;
+    const chestReady = allClaimed && !dq.claimed.chest;
+
+    box.innerHTML = `
+      <div class="dq-header">
+        <div>
+          <span style="font-weight:800; font-size:14px; color:#92400e;">📜 ภารกิจรายวัน (Daily Quest)</span>
+          <div style="font-size:10.5px; color:#b45309;">รีเซ็ตอัตโนมัติทุกเที่ยงคืน (เวลาอิสราเอล)</div>
+        </div>
+        <span style="background:#f59e0b; color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px;">🔥 ต่อเนื่อง ${dq.streak} วัน</span>
+      </div>
+
+      ${quests.map(q => {
+        const isDone = dq.claimed[q.id];
+        const isReady = !isDone && q.curr >= q.target;
+        const pct = Math.round((q.curr / q.target) * 100);
+        const btnClass = isDone ? "done" : (isReady ? "ready" : "wait");
+        const btnLabel = isDone ? "✅ รับแล้ว" : (isReady ? `🎁 รับ +${q.xp} XP` : `${q.curr}/${q.target}`);
+        return `
+          <div class="dq-item">
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:700; color:#1e293b;">${q.title}</div>
+              <div class="dq-prog-bg"><div class="dq-prog-fill" style="width:${pct}%"></div></div>
+            </div>
+            <button class="dq-claim-btn ${btnClass}" ${isReady ? `onclick="claimDailyQuest('${q.id}', ${q.xp})"` : ""}>${btnLabel}</button>
+          </div>
+        `;
+      }).join("")}
+
+      <!-- กล่องสมบัติใหญ่เมื่อรับครบ 3 ภารกิจ -->
+      <div style="margin-top:8px; background:linear-gradient(135deg,#1e3a8a,#3b82f6); color:#fff; border-radius:12px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:12px;">
+          <b>👑 กล่องสมบัติรายวัน (+250 XP)</b>
+          <div style="font-size:10.5px; opacity:0.9;">รับโบนัสใหญ่เมื่อทำครบทั้ง 3 ภารกิจ</div>
+        </div>
+        <button class="dq-claim-btn ${dq.claimed.chest ? "done" : (chestReady ? "ready" : "wait")}"
+          ${chestReady ? `onclick="claimDailyQuest('chest', 250)"` : ""}>
+          ${dq.claimed.chest ? "✅ เปิดแล้ว" : (chestReady ? "🎁 เปิดกล่อง!" : "🔒 ล็อกอยู่")}
+        </button>
+      </div>
+    `;
+  };
+
+  window.claimDailyQuest = function(questId, rewardXp) {
+    const dq = loadDailyQuestData();
+    if (dq.claimed[questId]) return;
+
+    dq.claimed[questId] = true;
+    saveDailyQuestData(dq);
+
+    // บวก XP เข้าตัวแปรหลักของเกมและอัปเดตแถบยศ + ตารางอันดับทันที
+    const state = JSON.parse(localStorage.getItem("hebrew_game_state_v1") || '{"xp":0,"gamesPlayed":0,"bestCombo":0}');
+    state.xp = (state.xp || 0) + rewardXp;
+    localStorage.setItem("hebrew_game_state_v1", JSON.stringify(state));
+
+    // รีเฟรชหน้าจอเกมและซิงก์เข้า Google Sheets
+    renderDailyQuestUI();
+    alert(`🎊 ยินดีด้วย! คุณรับรางวัลภารกิจรายวัน +${rewardXp} XP เรียบร้อยแล้ว!\n(ยอด XP สะสมใหม่: ${state.xp.toLocaleString()} XP)`);
+    if (typeof window.openHebrewGame === "function") {
+      // โหลดค่า state ใหม่เข้าหน่วยความจำโมดูลเกม
+      location.reload();
+    }
+  };
+})();
+</script>
 
   
 </body>
