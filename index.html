@@ -1029,5 +1029,376 @@
       loadAllDataFromSheets();
     });
   </script>
+<!-- ==================== 🎮 GAMIFIED LEARNING & RANK 1-10 MODULE ==================== -->
+<style>
+  .game-modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+    z-index: 9999; display: none; align-items: center; justify-content: center;
+    padding: 12px; backdrop-filter: blur(4px);
+  }
+  .game-card {
+    background: #ffffff; width: 100%; max-width: 480px; max-height: 92vh;
+    border-radius: 20px; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    padding: 18px; color: #1e293b; font-family: inherit;
+  }
+  .rank-banner {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: #fff;
+    border-radius: 16px; padding: 14px; margin-bottom: 14px;
+  }
+  .xp-bar-bg {
+    background: rgba(255,255,255,0.25); height: 10px; border-radius: 99px;
+    overflow: hidden; margin-top: 8px;
+  }
+  .xp-bar-fill {
+    background: #facc15; height: 100%; width: 0%; transition: width 0.4s ease;
+  }
+  .game-mode-btn {
+    width: 100%; text-align: left; background: #f8fafc; border: 2px solid #e2e8f0;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; transition: 0.15s;
+  }
+  .game-mode-btn:hover { border-color: #2563eb; background: #eff6ff; }
+  .choice-btn {
+    width: 100%; padding: 12px; margin-bottom: 8px; border-radius: 12px;
+    border: 2px solid #cbd5e1; background: #fff; font-size: 15px; font-weight: 600;
+    cursor: pointer; text-align: center; transition: 0.15s;
+  }
+  .choice-btn.correct { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+  .choice-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .lb-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+  }
+</style>
+
+<div id="hebrewGameModal" class="game-modal-overlay">
+  <div class="game-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:18px; color:#1e3a8a;">🎮 อารีน่าฝึกภาษา & แรงค์ 1–10</h3>
+      <button onclick="closeHebrewGame()" style="border:none; background:#e2e8f0; border-radius:50%; width:32px; height:32px; font-weight:bold; cursor:pointer;">✕</button>
+    </div>
+
+    <!-- แถบแสดงแรงค์ปัจจุบัน 1-10 -->
+    <div class="rank-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-size:12px; opacity:0.9;">ยศปัจจุบันของคุณ</div>
+          <div id="gmRankTitle" style="font-size:18px; font-weight:800;">🌱 Rank 1: มือใหม่หัดทัก</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="gmXpText" style="font-size:16px; font-weight:800; color:#fde047;">0 XP</div>
+          <div id="gmNextRankText" style="font-size:11px; opacity:0.9;">อีก 300 XP เลื่อนขั้น</div>
+        </div>
+      </div>
+      <div class="xp-bar-bg"><div id="gmXpFill" class="xp-bar-fill"></div></div>
+    </div>
+
+    <!-- หน้าเลือกโหมดเกม + ตารางแรงค์ -->
+    <div id="gmLobbyView">
+      <div style="font-weight:700; font-size:14px; margin-bottom:8px;">เลือกโหมดเกม (ดึงจากคลัง 6,000+ คำ):</div>
+      <button class="game-mode-btn" onclick="startHebrewGame('speed')">
+        <div>
+          <div style="font-weight:700; color:#1e3a8a;">⚡ 1. ทายศัพท์สายฟ้าแลบ (60 วินาที)</div>
+          <div style="font-size:12px; color:#64748b;">ตอบไว + คอมโบต่อเนื่อง รับ XP คูณสอง!</div>
+        </div>
+        <span style="font-size:20px;">▶️</span>
+      </button>
+      <button class="game-mode-btn" onclick="startHebrewGame('listen')">
+        <div>
+          <div style="font-weight:700; color:#0f766e;">🔊 2. ฟังสำเนียงฮิบรูแล้วทายความหมาย</div>
+          <div style="font-size:12px; color:#64748b;">ฝึกหูให้ชินกับเสียงหัวหน้างานอิสราเอล (10 ข้อ)</div>
+        </div>
+        <span style="font-size:20px;">▶️</span>
+      </button>
+      <button class="game-mode-btn" onclick="startHebrewGame('workplace')">
+        <div>
+          <div style="font-weight:700; color:#b45309;">🛠️ 3. ตะลุยประโยคหน้างานจริง (PRO)</div>
+          <div style="font-size:12px; color:#64748b;">เจาะลึกศัพท์โรงงาน สวน ก่อสร้าง และเงินเดือน</div>
+        </div>
+        <span style="font-size:20px;">▶️</span>
+      </button>
+
+      <!-- ตารางจัดอันดับ Top 10 -->
+      <div style="margin-top:14px; background:#f8fafc; border-radius:14px; padding:12px; border:1px solid #e2e8f0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:700; font-size:14px; color:#1e293b;">🏆 ทำเนียบ 10 อันดับสูงสุด (Leaderboard)</span>
+          <button onclick="syncGameLeaderboard(true)" style="font-size:11px; border:none; background:#dbeafe; color:#1d4ed8; padding:4px 8px; border-radius:8px; cursor:pointer;">อัปเดตอันดับ</button>
+        </div>
+        <div id="gmLeaderboardList" style="font-size:13px; color:#475569;">กด "อัปเดตอันดับ" เพื่อดูอันดับผู้เล่นล่าสุด</div>
+      </div>
+
+      <!-- ปุ่มดูเกณฑ์ยศ Rank 1-10 -->
+      <details style="margin-top:10px; font-size:12px; color:#475569;">
+        <summary style="cursor:pointer; font-weight:700; color:#2563eb;">📊 ดูเกณฑ์เลื่อนยศทั้งหมด Rank 1 – Rank 10</summary>
+        <div id="gmRankTable" style="margin-top:6px; background:#f1f5f9; padding:8px; border-radius:10px;"></div>
+      </details>
+    </div>
+
+    <!-- หน้าเล่นเกม -->
+    <div id="gmPlayView" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:700; font-size:14px;">
+        <span id="gmTimerOrStep" style="color:#dc2626;">⏱️ 60s</span>
+        <span id="gmComboBadge" style="background:#fef08a; color:#854d0e; padding:3px 10px; border-radius:99px;">🔥 Combo x1</span>
+        <span id="gmRoundScore" style="color:#16a34a;">+0 XP</span>
+      </div>
+
+      <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:16px; text-align:center; margin-bottom:12px;">
+        <div id="gmQuestionHint" style="font-size:12px; color:#64748b; margin-bottom:4px;">แปลว่าอะไร?</div>
+        <div id="gmQuestionHe" dir="rtl" style="font-size:26px; font-weight:800; color:#0f172a; margin-bottom:6px;">שלום</div>
+        <div id="gmQuestionRead" style="font-size:15px; font-weight:600; color:#2563eb;">ชา-โลม</div>
+        <button id="gmSpeakBtn" onclick="speakCurrentGameWord()" style="margin-top:8px; border:none; background:#e0f2fe; color:#0369a1; padding:6px 14px; border-radius:99px; font-weight:700; cursor:pointer;">🔊 ฟังเสียงอีกครั้ง</button>
+      </div>
+
+      <div id="gmChoicesBox"></div>
+      <button onclick="endHebrewGame()" style="width:100%; margin-top:8px; padding:10px; border:none; background:#e2e8f0; color:#475569; border-radius:12px; font-weight:700; cursor:pointer;">⏹️ จบรอบและบันทึก XP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initGamificationModule() {
+  const RANKS = [
+    { level: 1, minXp: 0,     icon: "🌱", title: "Rank 1: มือใหม่หัดทัก (מתחיל)" },
+    { level: 2, minXp: 300,   icon: "🛠️", title: "Rank 2: นักสู้แดนไกล (לוחם)" },
+    { level: 3, minXp: 800,   icon: "⚙️", title: "Rank 3: ช่างคล่องคำ (עובד חרוץ)" },
+    { level: 4, minXp: 1500,  icon: "🗣️", title: "Rank 4: นักสื่อสารหน้างาน (מתקשר)" },
+    { level: 5, minXp: 2500,  icon: "🎯", title: "Rank 5: ผู้เชี่ยวชาญคลังศัพท์ (מומחה)" },
+    { level: 6, minXp: 4000,  icon: "🔥", title: "Rank 6: มือโปรโรงงานและสวน (מקצוען)" },
+    { level: 7, minXp: 6000,  icon: "🎖️", title: "Rank 7: ล่ามประจำไซต์งาน (מתורגמן)" },
+    { level: 8, minXp: 8500,  icon: "💎", title: "Rank 8: ยอดฝีมืออิสราเอล (אלוף)" },
+    { level: 9, minXp: 12000, icon: "👑", title: "Rank 9: ปรมาจารย์รากศัพท์ (מאסטר)" },
+    { level: 10, minXp: 16000, icon: "🏆", title: "Rank 10: ตำนานภาษาฮิบรู (אגדה)" }
+  ];
+
+  let gameState = JSON.parse(localStorage.getItem("hebrew_game_state_v1") || '{"xp":0,"gamesPlayed":0,"bestCombo":0}');
+  let roundTimer = null, timeLeft = 60, stepCount = 0, roundXp = 0, combo = 1, currentMode = "speed", currentQ = null, lockedAnswer = false;
+
+  // แทรกปุ่มเปิดเกมเข้าแถบเมนูหลักอัตโนมัติ (ไม่กระทบปุ่มเดิม)
+  window.addEventListener("DOMContentLoaded", () => {
+    const navContainer = document.querySelector(".tab-bar, .nav-tabs, nav, .menu-grid") || document.body;
+    const btn = document.createElement("button");
+    btn.innerHTML = "🎮 เกม & แรงค์ 1-10";
+    btn.style.cssText = "background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; padding:10px 16px; border-radius:12px; font-weight:800; cursor:pointer; margin:6px; box-shadow:0 4px 12px rgba(217,119,6,0.35);";
+    btn.onclick = openHebrewGame;
+    navContainer.appendChild(btn);
+
+    // เติมตาราง Rank 1-10
+    const tableEl = document.getElementById("gmRankTable");
+    if (tableEl) {
+      tableEl.innerHTML = RANKS.map(r => `<div style="padding:3px 0; border-bottom:1px dashed #cbd5e1;">${r.icon} <b>${r.title}</b> — ${r.minXp.toLocaleString()} XP</div>`).join("");
+    }
+    updateRankUI();
+  });
+
+  function getRankInfo(xp) {
+    let current = RANKS[0], next = RANKS[1];
+    for (let i = 0; i < RANKS.length; i++) {
+      if (xp >= RANKS[i].minXp) {
+        current = RANKS[i];
+        next = RANKS[i + 1] || null;
+      }
+    }
+    return { current, next };
+  }
+
+  function updateRankUI() {
+    const { current, next } = getRankInfo(gameState.xp);
+    document.getElementById("gmRankTitle").textContent = `${current.icon} ${current.title}`;
+    document.getElementById("gmXpText").textContent = `${gameState.xp.toLocaleString()} XP`;
+    if (next) {
+      const diff = next.minXp - gameState.xp;
+      const pct = Math.min(100, Math.round(((gameState.xp - current.minXp) / (next.minXp - current.minXp)) * 100));
+      document.getElementById("gmNextRankText").textContent = `อีก ${diff.toLocaleString()} XP ขึ้น Rank ${next.level}`;
+      document.getElementById("gmXpFill").style.width = pct + "%";
+    } else {
+      document.getElementById("gmNextRankText").textContent = "สูงสุดแล้ว (MAX RANK 10!)";
+      document.getElementById("gmXpFill").style.width = "100%";
+    }
+  }
+
+  window.openHebrewGame = function() {
+    document.getElementById("hebrewGameModal").style.display = "flex";
+    document.getElementById("gmLobbyView").style.display = "block";
+    document.getElementById("gmPlayView").style.display = "none";
+    updateRankUI();
+  };
+
+  window.closeHebrewGame = function() {
+    clearInterval(roundTimer);
+    document.getElementById("hebrewGameModal").style.display = "none";
+  };
+
+  function getVocabPool() {
+    // ดึงคลังศัพท์จากตัวแปรหลักของแอป (รองรับทุกชื่อตัวแปรใน V2.3)
+    const raw = window.ALL_VOCAB || window.vocabList || JSON.parse(localStorage.getItem("hebrew_vocab_cache") || "[]");
+    if (raw && raw.length >= 10) return raw;
+    return [
+      { category: "workshop", th: "เครื่องมือ", he: "כלי", he_read: "คลี" },
+      { category: "workshop", th: "แผ่นพลาสวูด", he: "לוח פי וי סי", he_read: "ลัวค พี-วี-ซี" },
+      { category: "daily", th: "ขอบคุณมาก", he: "תודה רבה", he_read: "โต-ดา รา-บา" },
+      { category: "money", th: "สลิปเงินเดือน", he: "תלוש משכורת", he_read: "ทลุช มัส-โก-เร็ต" }
+    ];
+  }
+
+  window.startHebrewGame = function(mode) {
+    currentMode = mode;
+    roundXp = 0; combo = 1; stepCount = 0; timeLeft = 60;
+    document.getElementById("gmLobbyView").style.display = "none";
+    document.getElementById("gmPlayView").style.display = "block";
+    document.getElementById("gmRoundScore").textContent = "+0 XP";
+    document.getElementById("gmComboBadge").textContent = "🔥 Combo x1";
+
+    clearInterval(roundTimer);
+    if (mode === "speed") {
+      document.getElementById("gmTimerOrStep").textContent = `⏱️ ${timeLeft}s`;
+      roundTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("gmTimerOrStep").textContent = `⏱️ ${timeLeft}s`;
+        if (timeLeft <= 0) endHebrewGame();
+      }, 1000);
+    } else {
+      document.getElementById("gmTimerOrStep").textContent = "ข้อที่ 1 / 10";
+    }
+    nextGameQuestion();
+  };
+
+  window.speakCurrentGameWord = function() {
+    if (!currentQ || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(currentQ.he);
+    u.lang = "he-IL";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  };
+
+  function nextGameQuestion() {
+    lockedAnswer = false;
+    let pool = getVocabPool();
+    if (currentMode === "workplace") {
+      const workPool = pool.filter(x => x.category === "workshop" || x.category === "money");
+      if (workPool.length >= 4) pool = workPool;
+    }
+
+    if (currentMode !== "speed") {
+      stepCount++;
+      if (stepCount > 10) return endHebrewGame();
+      document.getElementById("gmTimerOrStep").textContent = `ข้อที่ ${stepCount} / 10`;
+    }
+
+    const correctItem = pool[Math.floor(Math.random() * pool.length)];
+    currentQ = correctItem;
+
+    // สุ่มตัวเลือกหลอก 3 ข้อ
+    const choices = [correctItem];
+    while (choices.length < 4 && pool.length >= 4) {
+      const cand = pool[Math.floor(Math.random() * pool.length)];
+      if (!choices.some(c => c.th === cand.th)) choices.push(cand);
+    }
+    choices.sort(() => Math.random() - 0.5);
+
+    const heEl = document.getElementById("gmQuestionHe");
+    const readEl = document.getElementById("gmQuestionRead");
+    if (currentMode === "listen") {
+      document.getElementById("gmQuestionHint").textContent = "🔊 กดฟังเสียงแล้วเลือกคำแปลที่ถูกต้อง";
+      heEl.textContent = "🎧 • • • • •";
+      readEl.textContent = "(โหมดฝึกฟังเสียงเจ้าของภาษา)";
+      setTimeout(speakCurrentGameWord, 200);
+    } else {
+      document.getElementById("gmQuestionHint").textContent = "คำ/ประโยคนี้แปลว่าอะไร?";
+      heEl.textContent = correctItem.he;
+      readEl.textContent = correctItem.he_read || correctItem.read || "";
+    }
+
+    const box = document.getElementById("gmChoicesBox");
+    box.innerHTML = "";
+    choices.forEach(ch => {
+      const b = document.createElement("button");
+      b.className = "choice-btn";
+      b.textContent = ch.th;
+      b.onclick = () => handleAnswer(b, ch.th === correctItem.th);
+      box.appendChild(b);
+    });
+  }
+
+  function handleAnswer(btn, isCorrect) {
+    if (lockedAnswer) return;
+    lockedAnswer = true;
+    if (isCorrect) {
+      btn.classList.add("correct");
+      const gained = 15 * Math.min(combo, 5);
+      roundXp += gained;
+      combo++;
+      if (combo - 1 > gameState.bestCombo) gameState.bestCombo = combo - 1;
+      document.getElementById("gmRoundScore").textContent = `+${roundXp} XP`;
+      document.getElementById("gmComboBadge").textContent = `🔥 Combo x${Math.min(combo, 5)}`;
+      speakCurrentGameWord();
+    } else {
+      btn.classList.add("wrong");
+      combo = 1;
+      document.getElementById("gmComboBadge").textContent = "🔥 Combo x1";
+      // เฉลยข้อถูก
+      Array.from(document.querySelectorAll(".choice-btn")).forEach(el => {
+        if (el.textContent === currentQ.th) el.classList.add("correct");
+      });
+    }
+    setTimeout(nextGameQuestion, 650);
+  }
+
+  window.endHebrewGame = function() {
+    clearInterval(roundTimer);
+    const oldRank = getRankInfo(gameState.xp).current.level;
+    gameState.xp += roundXp;
+    gameState.gamesPlayed += 1;
+    localStorage.setItem("hebrew_game_state_v1", JSON.stringify(gameState));
+    const newRankObj = getRankInfo(gameState.xp).current;
+
+    updateRankUI();
+    document.getElementById("gmPlayView").style.display = "none";
+    document.getElementById("gmLobbyView").style.display = "block";
+
+    let msg = `🎉 จบรอบ! คุณได้รับ +${roundXp} XP (รวม ${gameState.xp.toLocaleString()} XP)`;
+    if (newRankObj.level > oldRank) {
+      msg += `\n🎊 ยินดีด้วย! คุณเลื่อนขั้นเป็น ${newRankObj.icon} ${newRankObj.title} แล้ว!`;
+    }
+    alert(msg);
+    syncGameLeaderboard(false);
+  };
+
+  window.syncGameLeaderboard = function(manual) {
+    const rankObj = getRankInfo(gameState.xp).current;
+    const prof = JSON.parse(localStorage.getItem("hebrew_user_profile") || "{}");
+    const payload = {
+      playerKey: prof.licenseKey || prof.phone || ("USER-" + (prof.name || "GUEST")),
+      playerName: prof.name || "นักสู้ภาษาฮิบรู",
+      job: prof.job || "แรงงานไทยในอิสราเอล",
+      xp: gameState.xp,
+      rankLevel: rankObj.level,
+      rankTitle: rankObj.title,
+      gamesPlayed: gameState.gamesPlayed,
+      bestCombo: gameState.bestCombo
+    };
+
+    if (typeof google !== "undefined" && google.script && google.script.run) {
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.leaderboard) {
+          const listEl = document.getElementById("gmLeaderboardList");
+          listEl.innerHTML = res.leaderboard.map((u, idx) => {
+            const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+            return `<div class="lb-row">
+              <span><b>${medal} ${u.playerName}</b> <small style="color:#64748b;">(${u.job})</small></span>
+              <span style="font-weight:700; color:#1d4ed8;">Rank ${u.rankLevel} • ${u.xp.toLocaleString()} XP</span>
+            </div>`;
+          }).join("");
+        }
+      }).syncGameScoreAndGetLeaderboard(payload);
+    } else if (manual) {
+      alert("บันทึกคะแนนในเครื่องเรียบร้อยแล้ว (เชื่อมต่อ Google Sheets อัตโนมัติเมื่อเปิดผ่านลิงก์ Web App)");
+    }
+  };
+})();
+</script>
+
+
+  
 </body>
 </html>
