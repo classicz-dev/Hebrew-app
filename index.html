@@ -1637,7 +1637,7 @@
       bestCombo: gameState.bestCombo
     };
 
-    const gasUrl = detectGasApiUrl();
+    const gasUrl = API_URL;
     if (gasUrl) {
       // เชื่อมต่อจาก GitHub Pages ไปยัง Google Apps Script Web App โดยตรง
       fetch(gasUrl, {
